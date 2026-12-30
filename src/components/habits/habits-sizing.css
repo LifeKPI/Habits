@@ -134,6 +134,79 @@
 .free-habits-page [class~="text-[9px]"] { font-size: 16px; line-height: 1.3; }
 .free-habits-page button[title*="Ctrl"] { min-height: 56px; }
 
+/* One unit is 4px after the site's 72% root zoom. */
+.habit-tracker { --tracker-unit: 5.555556px; }
+.habit-tracker .habit-tracker-header {
+  padding: calc(var(--tracker-unit) * 3) calc(var(--tracker-unit) * 4);
+}
+.habit-tracker .habit-tracker-heading-group {
+  column-gap: calc(var(--tracker-unit) * 3);
+  row-gap: calc(var(--tracker-unit) * 2);
+}
+.habit-tracker h2,
+.free-habits-page .habit-tracker .habit-tracker-empty-title {
+  font-size: calc(var(--tracker-unit) * 4);
+  line-height: calc(var(--tracker-unit) * 6);
+}
+.habit-tracker .habit-tracker-week-nav {
+  gap: var(--tracker-unit);
+  padding: var(--tracker-unit);
+}
+.habit-tracker .habit-tracker-week-arrow {
+  width: calc(var(--tracker-unit) * 8);
+  height: calc(var(--tracker-unit) * 8);
+  flex: 0 0 calc(var(--tracker-unit) * 8);
+}
+.habit-tracker .habit-tracker-week-label {
+  min-width: 0;
+  font-size: calc(var(--tracker-unit) * 3.5);
+  line-height: calc(var(--tracker-unit) * 5);
+  font-variant-numeric: tabular-nums;
+}
+.habit-tracker .habit-tracker-current-week {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: calc(var(--tracker-unit) * 3);
+}
+.free-habits-page .habit-tracker .lifekpi-create-action {
+  min-height: calc(var(--tracker-unit) * 10);
+}
+.habit-tracker .habit-tracker-row {
+  padding: calc(var(--tracker-unit) * 2.5) calc(var(--tracker-unit) * 4);
+}
+.habit-tracker .habit-tracker-row h3,
+.habit-tracker .habit-tracker-mobile-row h3 {
+  font-size: calc(var(--tracker-unit) * 3.5);
+  line-height: calc(var(--tracker-unit) * 5);
+}
+.habit-tracker .habit-actions-menu {
+  min-height: calc(var(--tracker-unit) * 8);
+  padding-inline: calc(var(--tracker-unit) * 2);
+}
+.habit-tracker .habit-tracker-days-inner { gap: var(--tracker-unit); }
+.habit-tracker .habit-tracker-day { gap: var(--tracker-unit); }
+.habit-tracker .habit-tracker-day > span {
+  font-size: calc(var(--tracker-unit) * 3);
+  line-height: calc(var(--tracker-unit) * 4);
+}
+.habit-tracker .habit-tracker-day-button {
+  width: calc(var(--tracker-unit) * 9);
+  height: calc(var(--tracker-unit) * 9);
+}
+.habit-tracker .habit-tracker-weekly-button {
+  width: calc(var(--tracker-unit) * 69);
+  height: calc(var(--tracker-unit) * 9);
+}
+.habit-tracker .habit-tracker-mobile > :not([hidden]) ~ :not([hidden]) {
+  margin-top: calc(var(--tracker-unit) * 3);
+}
+.habit-tracker .habit-tracker-mobile-header { gap: calc(var(--tracker-unit) * 2); }
+.habit-tracker .habit-tracker-mobile .habit-tracker-week-label { white-space: normal; }
+.habit-tracker .habit-tracker-mobile-row { padding: calc(var(--tracker-unit) * 3); }
+.habit-tracker .habit-tracker-mobile-day-labels,
+.habit-tracker .habit-tracker-mobile-days { gap: var(--tracker-unit); }
+.habit-tracker .habit-tracker-mobile-day-labels { padding-bottom: var(--tracker-unit); }
+
 /* The page uses 72% root zoom. One unit below renders as 4px on screen. */
 .habit-template-dialog {
   --template-unit: 5.555556px;

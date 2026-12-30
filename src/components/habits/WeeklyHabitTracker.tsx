@@ -493,7 +493,7 @@ function WeeklyHabitTracker({
 
     if (isMobile) {
       return (
-        <div className="flex min-h-[420px] w-full flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="habit-tracker flex min-h-[420px] w-full flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-[#4169FF] dark:bg-blue-950/40">
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
@@ -509,7 +509,7 @@ function WeeklyHabitTracker({
     }
 
     return (
-      <div className="space-y-4">
+      <div className="habit-tracker space-y-4">
         <div className="min-h-[380px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           {/* Header */}
           <div className={`mb-6 flex items-center ${isMobile ? 'flex-col gap-3' : 'justify-between'}`}>
@@ -517,7 +517,7 @@ function WeeklyHabitTracker({
               <button
                 type="button"
                 onClick={goCurrentWeek}
-                className={`font-semibold text-gray-900 dark:text-white transition-colors hover:text-blue-600 dark:hover:text-blue-400 ${isMobile ? 'text-base' : 'text-xl'}`}
+                className={`habit-tracker-empty-title font-semibold text-gray-900 dark:text-white transition-colors hover:text-blue-600 dark:hover:text-blue-400 ${isMobile ? 'text-base' : 'text-xl'}`}
                 title={language === 'ru' ? 'Перейти к текущей неделе' : 'Go to current week'}
               >
                 Еженедельный трекинг
@@ -555,19 +555,19 @@ function WeeklyHabitTracker({
 
   return (
     <>
-    <div className="grid grid-cols-1 gap-4 md:gap-6">
+    <div className="habit-tracker grid grid-cols-1 gap-4 md:gap-6">
       {isMobile ? (
         // Mobile: те же цвета и паттерны, что и в десктопной таблице
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
+        <div className="habit-tracker-mobile space-y-4">
+          <div className="habit-tracker-mobile-header flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{language === 'ru' ? 'Еженедельный трекинг' : 'Weekly tracking'}</h2>
             {onCreateHabit && <button type="button" onClick={onCreateHabit} className="lifekpi-create-action inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-[#4169FF] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{language === 'ru' ? 'Создать' : 'Create'}</button>}
           </div>
-          <div className="flex items-center justify-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
-            <button type="button" onClick={goPrevWeek} aria-label={language === 'ru' ? 'Предыдущая неделя' : 'Previous week'} className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-700"><ChevronLeft className="h-5 w-5" /></button>
-            <span aria-live="polite" className="flex-1 text-center text-sm font-medium text-slate-700 dark:text-slate-200">{weekRange}</span>
-            <button type="button" onClick={goNextWeek} aria-label={language === 'ru' ? 'Следующая неделя' : 'Next week'} className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-700"><ChevronRight className="h-5 w-5" /></button>
-            {!isCurrentWeek && <button type="button" onClick={goCurrentWeek} className="rounded-lg px-2 py-1 text-sm font-medium text-blue-600 dark:text-blue-300">{language === 'ru' ? 'Эта неделя' : 'This week'}</button>}
+          <div className="habit-tracker-week-nav flex items-center justify-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+            <button type="button" onClick={goPrevWeek} aria-label={language === 'ru' ? 'Предыдущая неделя' : 'Previous week'} className="habit-tracker-week-arrow flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-700"><ChevronLeft className="h-5 w-5" /></button>
+            <span aria-live="polite" className="habit-tracker-week-label flex-1 text-center text-sm font-medium text-slate-700 dark:text-slate-200">{weekRange}</span>
+            <button type="button" onClick={goNextWeek} aria-label={language === 'ru' ? 'Следующая неделя' : 'Next week'} className="habit-tracker-week-arrow flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-700"><ChevronRight className="h-5 w-5" /></button>
+            {!isCurrentWeek && <button type="button" onClick={goCurrentWeek} className="habit-tracker-current-week rounded-lg px-2 py-1 text-sm font-medium text-blue-600 dark:text-blue-300">{language === 'ru' ? 'Эта неделя' : 'This week'}</button>}
           </div>
           {dailyHabits.map((habit) => {
             const effectiveHabit = applyCompletionOverrides(habit, completionOverride[habit.id]);
@@ -616,7 +616,7 @@ function WeeklyHabitTracker({
             return (
               <div
                 key={habit.id}
-                className="min-w-0 rounded-xl border-[0.5px] border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-5"
+                className="habit-tracker-mobile-row min-w-0 rounded-xl border-[0.5px] border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-5"
               >
                 {isMobile && onOpenHabitDetail ? (
                   <button
@@ -633,7 +633,7 @@ function WeeklyHabitTracker({
                   </div>
                 )}
 
-                <div className="grid w-full min-w-0 grid-cols-7 gap-1 pb-1.5 sm:gap-1.5">
+                <div className="habit-tracker-mobile-day-labels grid w-full min-w-0 grid-cols-7 gap-1 pb-1.5 sm:gap-1.5">
                   {weekDays.map((day) => (
                     <div key={`${day.dateKey}-label`} className="flex min-w-0 justify-center">
                       <span className="max-w-full truncate text-center text-xs font-medium uppercase leading-tight tracking-tight text-gray-500 dark:text-gray-400">
@@ -643,7 +643,7 @@ function WeeklyHabitTracker({
                   ))}
                 </div>
 
-                <div className="grid w-full min-w-0 grid-cols-7 gap-1 sm:gap-1.5">
+                <div className="habit-tracker-mobile-days grid w-full min-w-0 grid-cols-7 gap-1 sm:gap-1.5">
                   {weekDays.map((day) => {
                     const isCompleted = isHabitCompletedForDate(effectiveHabit, day.dateKey);
                     const isToday = day.dateKey === getLocalDateString(new Date());
@@ -660,6 +660,7 @@ function WeeklyHabitTracker({
                         key={day.dateKey}
                         type="button"
                         onClick={() => handleToggle(habit.id, day.dateKey)}
+                        aria-label={`${isCompleted ? (language === 'ru' ? 'Снять отметку' : 'Unmark') : (language === 'ru' ? 'Отметить' : 'Mark')} — ${day.label} ${formatShortDate(day.date)}`}
                         className={`flex aspect-square w-full min-h-0 min-w-0 max-w-full items-center justify-center rounded-md border-2 p-0.5 text-[10px] font-bold leading-none transition-all duration-200 active:scale-[0.97] min-[360px]:rounded-lg min-[360px]:text-xs sm:text-sm ${
                           isCompleted ? 'relative overflow-hidden' : ''
                         } ${
@@ -711,14 +712,14 @@ function WeeklyHabitTracker({
             {/* Main container */}
             <div className="mx-auto max-w-[330px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:max-w-none">
             {/* Header */}
-            <div className="px-4 py-4 md:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+            <div className="habit-tracker-header px-4 py-4 md:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
               <div className="flex min-w-0 items-center justify-between gap-2 sm:gap-3">
-                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                <div className="habit-tracker-heading-group flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
                   <h2 className="text-xl font-medium text-gray-800 dark:text-gray-200">{language === 'ru' ? 'Еженедельный трекинг' : 'Weekly tracking'}</h2>
-                  <div className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
-                    <button type="button" onClick={goPrevWeek} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-300 dark:hover:bg-slate-700" aria-label={language === 'ru' ? 'Предыдущая неделя' : 'Previous week'}><ChevronLeft className="h-5 w-5" /></button>
-                    <span aria-live="polite" className="whitespace-nowrap px-1 text-center text-base font-medium text-slate-700 dark:text-slate-200">{weekRange}</span>
-                    <button type="button" onClick={goNextWeek} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-300 dark:hover:bg-slate-700" aria-label={language === 'ru' ? 'Следующая неделя' : 'Next week'}><ChevronRight className="h-5 w-5" /></button>
+                  <div className="habit-tracker-week-nav flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
+                    <button type="button" onClick={goPrevWeek} className="habit-tracker-week-arrow inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-300 dark:hover:bg-slate-700" aria-label={language === 'ru' ? 'Предыдущая неделя' : 'Previous week'}><ChevronLeft className="h-5 w-5" /></button>
+                    <span aria-live="polite" className="habit-tracker-week-label whitespace-nowrap px-1 text-center text-base font-medium text-slate-700 dark:text-slate-200">{weekRange}</span>
+                    <button type="button" onClick={goNextWeek} className="habit-tracker-week-arrow inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-300 dark:hover:bg-slate-700" aria-label={language === 'ru' ? 'Следующая неделя' : 'Next week'}><ChevronRight className="h-5 w-5" /></button>
                   </div>
                   {!isCurrentWeek && <button type="button" onClick={goCurrentWeek} className="rounded-lg px-2 py-1 text-sm font-medium text-blue-600 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-blue-300 dark:hover:bg-slate-800">{language === 'ru' ? 'Эта неделя' : 'This week'}</button>}
                 </div>
@@ -779,7 +780,7 @@ function WeeklyHabitTracker({
                       }
                       handleMenuToggle(e, habit.id);
                     }}
-                    className={`px-4 md:px-6 py-4 border-b border-gray-200 dark:border-gray-700 last:border-b-0 relative cursor-pointer transition-colors ${
+                    className={`habit-tracker-row px-4 md:px-6 py-4 border-b border-gray-200 dark:border-gray-700 last:border-b-0 relative cursor-pointer transition-colors ${
                       isDesktopReorderEnabled ? 'cursor-move' : ''
                     } ${
                       dragOverHabitId === habit.id && draggedHabitId !== habit.id
@@ -922,8 +923,8 @@ function WeeklyHabitTracker({
                           )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 sm:gap-2 sm:shrink-0">
-                        <div className="flex items-center gap-1.5 sm:gap-2">
+                      <div className="habit-tracker-days flex items-center gap-1.5 sm:gap-2 sm:shrink-0">
+                        <div className="habit-tracker-days-inner flex items-center gap-1.5 sm:gap-2">
                           {habit.frequency === 'weekly' ? (
                             // Для еженедельных привычек показываем один чекбокс на неделю
                             (() => {
@@ -937,7 +938,7 @@ function WeeklyHabitTracker({
                                 <div className="flex items-center">
                                   <button
                                     onClick={() => handleToggle(habit.id, weekDays[0].dateKey)}
-                                    className={`group relative flex h-12 w-[328px] max-w-full items-center rounded-xl border px-3 py-1.5 transition-all duration-200 active:scale-[0.99] ${
+                                    className={`habit-tracker-weekly-button group relative flex h-12 w-[328px] max-w-full items-center rounded-xl border px-3 py-1.5 transition-all duration-200 active:scale-[0.99] ${
                                       isCompleted
                                         ? hasCustomColor
                                           ? 'text-white'
@@ -990,13 +991,13 @@ function WeeklyHabitTracker({
                                 : 0;
 
                               return (
-                                <div key={day.dateKey} className="flex flex-col items-center gap-1">
+                                <div key={day.dateKey} className="habit-tracker-day flex flex-col items-center gap-1">
                                   <span className="text-xs font-medium uppercase leading-none tracking-tight text-gray-500 dark:text-gray-400">
                                     {day.label}
                                   </span>
                                   <button
                                     onClick={() => handleToggle(habit.id, day.dateKey)}
-                                    className={`w-12 h-12 rounded-lg border-2 flex items-center justify-center transition-all duration-200 text-xs active:scale-[0.97] ${
+                                    className={`habit-tracker-day-button w-12 h-12 rounded-lg border-2 flex items-center justify-center transition-all duration-200 text-xs active:scale-[0.97] ${
                                       isCompleted ? 'relative overflow-hidden' : ''
                                     } ${
                                       isCompleted
