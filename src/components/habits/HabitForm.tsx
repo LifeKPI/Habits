@@ -899,16 +899,6 @@ function HabitForm({
                   >
                     {language === 'ru' ? 'Сейчас' : 'Now'}
                   </button>
-                  {formData.timeOfDay && (
-                    <button
-                      type="button"
-                      onClick={() => setFormData({ ...formData, timeOfDay: '' })}
-                      className="shrink-0 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-                      aria-label={language === 'ru' ? 'Очистить время' : 'Clear time'}
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
                 </div>
               </div>
 
@@ -924,39 +914,6 @@ function HabitForm({
                 />
               </div>
 
-              {/* Show in Calendar */}
-              <div className="pt-2 min-[380px]:pt-3 flex items-center justify-between gap-3">
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  {language === 'ru' ? 'Отобразить в разделе "Календарь"' : 'Show in "Calendar" section'}
-                </label>
-                <div className="flex items-center justify-end gap-1.5 min-[380px]:gap-2">
-                  <span
-                    className={`text-gray-500 dark:text-gray-400 ${
-                      isMobile ? 'text-[10px] leading-tight min-[380px]:text-xs' : 'text-xs'
-                    }`}
-                  >
-                    {formData.showInCalendar 
-                      ? (language === 'ru' ? 'Показывать как задачу' : 'Show as task')
-                      : (language === 'ru' ? 'Не показывать' : 'Hidden')
-                    }
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, showInCalendar: !formData.showInCalendar })}
-                    className={`relative h-5 w-10 rounded-full transition-colors ${
-                      formData.showInCalendar 
-                        ? 'bg-blue-600' 
-                        : 'bg-gray-300 dark:bg-gray-600'
-                    }`}
-                  >
-                    <span 
-                      className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                        formData.showInCalendar ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
-                </div>
-              </div>
             </div>
             </div>
 
