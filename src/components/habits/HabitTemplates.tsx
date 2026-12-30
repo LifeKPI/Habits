@@ -16,7 +16,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDevice } from '../../contexts/DeviceContext';
 import { useLanguage } from '../../contexts/language-context';
-import { habitIcons, type HabitCategory, type Habit } from '../../types/habit';
+import type { Habit } from '../../types/habit';
 import { useState, useMemo } from 'react';
 
 /** Сколько полезных шаблонов показывать в модалке (после сортировки). */
@@ -1004,15 +1004,6 @@ function HabitTemplates({
     return translateTemplates(sorted, language);
   }, [language]);
 
-  const renderIcon = (category: string) => {
-    const normalizedCategory: HabitCategory =
-      category === 'Ментальное здоровье' ? 'Личное развитие' : (category as HabitCategory);
-    const IconComponent = habitIcons[normalizedCategory];
-    return IconComponent ? (
-      <IconComponent className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4 md:h-5 md:w-5" />
-    ) : null;
-  };
-
   // Check if a template already exists as a habit
   const isTemplateCreated = (template: HabitTemplate): boolean => {
     return existingHabits.some(
@@ -1226,9 +1217,7 @@ function HabitTemplates({
                           isMobile ? 'mb-0' : 'mb-1 sm:mb-1.5 md:mb-2'
                         }`}
                       >
-                        <div className="rounded-md bg-blue-100 p-0.5 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 sm:rounded-lg sm:p-1 md:p-1.5">
-                          {renderIcon(template.category)}
-                        </div>
+                        <div aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/30 sm:h-6 sm:w-6 md:h-7 md:w-7" />
                         <h4
                             className={`min-w-0 flex-1 font-medium leading-snug ${
                             isMobile
@@ -1310,9 +1299,7 @@ function HabitTemplates({
                           isMobile ? 'mb-0' : 'mb-1 sm:mb-1.5 md:mb-2'
                         }`}
                       >
-                        <div className="rounded-md bg-red-100 p-0.5 text-red-600 dark:bg-red-900/30 dark:text-red-400 sm:rounded-lg sm:p-1 md:p-1.5">
-                          {renderIcon(template.category)}
-                        </div>
+                        <div aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full bg-red-100 dark:bg-red-900/30 sm:h-6 sm:w-6 md:h-7 md:w-7" />
                         <h4
                           className={`min-w-0 flex-1 font-medium leading-snug ${
                             isMobile
