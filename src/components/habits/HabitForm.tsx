@@ -171,7 +171,6 @@ function HabitForm({
   const templatesEntryStepRef = useRef(!habit && initialTemplatesOpen);
   const formScrollContainerRef = useRef<HTMLDivElement | null>(null);
   const [showCustomTemplates, setShowCustomTemplates] = useState(false);
-  const [isTypeLockedByTemplate, setIsTypeLockedByTemplate] = useState(false);
   const [titleFocused, setTitleFocused] = useState(false);
   const [hasConfirmedTitle, setHasConfirmedTitle] = useState(() =>
     Boolean(habit?.title?.trim()),
@@ -212,7 +211,6 @@ function HabitForm({
   // Обновляем formData при изменении habit prop
   useEffect(() => {
     if (habit) {
-      setIsTypeLockedByTemplate(false);
       setFormData({
         title: habit.title || '',
         description: habit.description || '',
@@ -228,9 +226,8 @@ function HabitForm({
       setStartDate(formatDateForDisplay(getDateInputValue(habit.createdAt)));
       setHasConfirmedTitle(Boolean(habit.title?.trim()));
     } else {
-      setIsTypeLockedByTemplate(false);
-      // При создании новой привычки сбрасываем форму, но сохраняем тип если он был выбран
-      setFormData(prev => ({
+      // Своя привычка создаётся с обычным типом; шаблон может задать свой.
+      setFormData({
         title: '',
         description: '',
         frequency: 'daily',
@@ -238,10 +235,10 @@ function HabitForm({
         targetDays: 60,
         color: '#3B82F6',
         icon: '',
-        type: prev.type || 'good' as const, // Сохраняем выбранный тип
+        type: 'good',
         timeOfDay: '',
         showInCalendar: false,
-      }));
+      });
       setStartDate('');
       setHasConfirmedTitle(false);
     }
@@ -426,7 +423,6 @@ function HabitForm({
       timeOfDay: template.timeOfDay || '',
       showInCalendar: false,
     });
-    setIsTypeLockedByTemplate(true);
     setStartDate(formatDateForDisplay(getTodayDateString()));
     setHasConfirmedTitle(Boolean(template.title?.trim()));
     leaveTemplatesToForm();
@@ -461,7 +457,6 @@ function HabitForm({
       timeOfDay: habitData.timeOfDay || '',
       showInCalendar: habitData.showInCalendar || false,
     });
-    setIsTypeLockedByTemplate(true);
     setStartDate(formatDateForDisplay(getTodayDateString()));
     setHasConfirmedTitle(Boolean(habitData.title?.trim()));
     setShowCustomTemplates(false);
@@ -471,7 +466,7 @@ function HabitForm({
     { value: 'daily' as const, label: language === 'ru' ? 'Ежедневно' : 'Daily' },
     { value: 'weekly' as const, label: language === 'ru' ? 'Еженедельно' : 'Weekly' },
   ];
-  const shouldShowTypeField = formData.title.trim().length > 0 && hasConfirmedTitle;
+  const shouldShowFrequencyField = formData.title.trim().length > 0 && hasConfirmedTitle;
 
   return (
     <div 
@@ -651,78 +646,9 @@ function HabitForm({
 
               {/* Form Fields in Grid Layout */}
               <div className="habit-form-fields">
-                {/* Type — segmented */}
-                <AnimatePresence initial={false}>
-                  {shouldShowTypeField && (
-                    <motion.div
-                      key="type-field"
-                      initial={{ opacity: 0, y: -8, height: 0 }}
-                      animate={{ opacity: 1, y: 0, height: 'auto' }}
-                      exit={{ opacity: 0, y: -8, height: 0 }}
-                      transition={{ duration: 0.2, ease: 'easeOut' }}
-                      className="habit-form-field habit-form-segmented overflow-hidden"
-                    >
-                      <label className="mb-1.5 block text-sm font-medium text-gray-600 dark:text-gray-400">
-                        {language === 'ru' ? 'Тип привычки' : 'Habit Type'}
-                      </label>
-                      <div
-                        className={`flex rounded-xl border border-gray-200 bg-gray-100/70 p-0.5 dark:border-gray-600 dark:bg-gray-900/40 ${
-                          isTypeLockedByTemplate ? 'opacity-70' : ''
-                        }`}
-                        role="group"
-                        aria-label={language === 'ru' ? 'Тип привычки' : 'Habit type'}
-                        aria-disabled={isTypeLockedByTemplate}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (isTypeLockedByTemplate) return;
-                            setFormData({ ...formData, type: 'good' });
-                          }}
-                          disabled={isTypeLockedByTemplate}
-                          className={`flex-1 rounded-lg font-semibold transition-all ${
-                            isMobile ? 'py-1.5 text-[11px] min-[380px]:py-2 min-[380px]:text-xs' : 'py-2 text-xs'
-                          } ${
-                            formData.type === 'good'
-                              ? 'bg-white dark:bg-gray-800 text-blue-700 dark:text-blue-300 shadow-sm'
-                              : 'text-gray-500 dark:text-gray-400'
-                          } ${
-                            isTypeLockedByTemplate
-                              ? 'cursor-not-allowed'
-                              : 'hover:text-gray-700 dark:hover:text-gray-200'
-                          }`}
-                        >
-                          {language === 'ru' ? 'Полезная' : 'Good'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (isTypeLockedByTemplate) return;
-                            setFormData({ ...formData, type: 'bad' });
-                          }}
-                          disabled={isTypeLockedByTemplate}
-                          className={`flex-1 rounded-lg font-semibold transition-all ${
-                            isMobile ? 'py-1.5 text-[11px] min-[380px]:py-2 min-[380px]:text-xs' : 'py-2 text-xs'
-                          } ${
-                            formData.type === 'bad'
-                              ? 'bg-white dark:bg-gray-800 text-red-700 dark:text-red-300 shadow-sm'
-                              : 'text-gray-500 dark:text-gray-400'
-                          } ${
-                            isTypeLockedByTemplate
-                              ? 'cursor-not-allowed'
-                              : 'hover:text-gray-700 dark:hover:text-gray-200'
-                          }`}
-                        >
-                          {language === 'ru' ? 'Вредная' : 'Bad'}
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
               {/* Frequency — segmented */}
               <AnimatePresence initial={false}>
-                {shouldShowTypeField && (
+                {shouldShowFrequencyField && (
                   <motion.div
                     key="frequency-field"
                     initial={{ opacity: 0, y: -8, height: 0 }}
