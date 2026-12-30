@@ -3,6 +3,8 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
 import { type Language, type TranslationKey, getTranslation } from "../lib/translations"
 
+const LANGUAGE_STORAGE_KEY = 'lifekpi-habits-language'
+
 // Define the context type
 interface LanguageContextType {
   language: Language
@@ -32,7 +34,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
       const requestedLanguage = getLanguageFromUrl()
       if (requestedLanguage) return requestedLanguage
 
-      const savedLanguage = localStorage.getItem('language') as Language
+      const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) as Language
       return (savedLanguage === 'ru' || savedLanguage === 'en') ? savedLanguage : 'ru'
     }
     return 'ru'
@@ -42,7 +44,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const setLanguage = (newLanguage: Language) => {
     setLanguageState(newLanguage)
     if (typeof window !== 'undefined') {
-      localStorage.setItem('language', newLanguage)
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, newLanguage)
 
       const url = new URL(window.location.href)
       if (newLanguage === 'en') {
@@ -59,12 +61,12 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     if (typeof window !== 'undefined') {
       if (getLanguageFromUrl()) return
 
-      const savedLanguage = localStorage.getItem('language') as Language
+      const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) as Language
       if (savedLanguage && (savedLanguage === 'ru' || savedLanguage === 'en') && savedLanguage !== language) {
         setLanguageState(savedLanguage)
       } else if (savedLanguage && !(savedLanguage === 'ru' || savedLanguage === 'en')) {
         setLanguageState('ru')
-        localStorage.setItem('language', 'ru')
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ru')
       }
     }
   }, [])
@@ -73,7 +75,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const handleStorageChange = (e: StorageEvent) => {
-        if (e.key === 'language' && e.newValue) {
+        if (e.key === LANGUAGE_STORAGE_KEY && e.newValue) {
           const newLanguage = e.newValue as Language
           if (newLanguage && (newLanguage === 'ru' || newLanguage === 'en') && newLanguage !== language) {
             setLanguageState(newLanguage)
