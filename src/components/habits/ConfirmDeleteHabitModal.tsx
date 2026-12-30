@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { X, Trash2, AlertTriangle } from 'lucide-react';
+import { useLanguage } from '../../contexts/language-context';
 
 type ConfirmDeleteHabitModalProps = {
   isOpen: boolean;
@@ -17,6 +18,8 @@ const ConfirmDeleteHabitModal = ({
   habitTitle 
 }: ConfirmDeleteHabitModalProps) => {
   const [skipConfirmation, setSkipConfirmation] = useState(false);
+  const { language } = useLanguage();
+  const ru = language === 'ru';
 
   if (!isOpen) return null;
 
@@ -44,11 +47,12 @@ const ConfirmDeleteHabitModal = ({
                 <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
               </div>
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                Удалить привычку
+                {ru ? 'Удалить привычку' : 'Delete habit'}
               </h2>
             </div>
             <button
               onClick={onClose}
+              aria-label={ru ? 'Закрыть' : 'Close'}
               className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
             >
               <X className="w-5 h-5" />
@@ -58,10 +62,10 @@ const ConfirmDeleteHabitModal = ({
           {/* Content */}
           <div className="p-6">
             <p className="text-gray-600 dark:text-gray-400 mb-4">
-              Вы уверены, что хотите удалить привычку <strong className="text-gray-900 dark:text-white">"{habitTitle}"</strong>?
+              {ru ? 'Вы уверены, что хотите удалить привычку' : 'Are you sure you want to delete'} <strong className="text-gray-900 dark:text-white">"{habitTitle}"</strong>?
             </p>
             <p className="text-sm text-gray-500 dark:text-gray-500 mb-4">
-              Это действие нельзя отменить. Привычка будет удалена навсегда.
+              {ru ? 'Это действие нельзя отменить. Привычка будет удалена навсегда.' : 'This cannot be undone. The habit will be permanently deleted.'}
             </p>
             
             {/* Чекбокс "Больше не показывать" */}
@@ -77,7 +81,7 @@ const ConfirmDeleteHabitModal = ({
                 htmlFor="skipConfirmation" 
                 className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer"
               >
-                Больше не показывать это предупреждение
+                {ru ? 'Больше не показывать это предупреждение' : 'Do not show this warning again'}
               </label>
             </div>
           </div>
@@ -88,14 +92,14 @@ const ConfirmDeleteHabitModal = ({
               onClick={onClose}
               className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
             >
-              Отмена
+              {ru ? 'Отмена' : 'Cancel'}
             </button>
             <button
               onClick={handleConfirm}
               className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors flex items-center gap-2"
             >
               <Trash2 className="w-4 h-4" />
-              Удалить
+              {ru ? 'Удалить' : 'Delete'}
             </button>
           </div>
         </div>

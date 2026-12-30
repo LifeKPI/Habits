@@ -1,7 +1,8 @@
 import React from 'react';
 import { Calendar, Award, Activity, TrendingUp, Percent } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { getLocalDateString, normalizeToLocalDateKey } from '../../utils/date';
+import { getLocalDateString } from '../../utils/date';
+import { calculateHabitAnalytics, habitPeriodKey } from '../../utils/habitAnalytics';
 
 type HabitStatsCardProps = {
   habit: {
@@ -9,6 +10,7 @@ type HabitStatsCardProps = {
     title: string;
     completionDates: string[];
     createdAt: string;
+    frequency?: 'daily' | 'weekly';
   };
   /** Светлая сетка как на мобильном экране деталей */
   variant?: 'dark' | 'light';
@@ -26,26 +28,22 @@ function HabitStatsCard({
   // Calculate statistics
   const today = new Date();
   const currentMonth = today.getMonth();
-  const currentYear = today.getFullYear();
+  const weekly = habit.frequency === 'weekly';
+  const allStats = calculateHabitAnalytics(habit, 'all', today, false);
+  const currentMonthPrefix = getLocalDateString(today).slice(0, 7);
   const monthShort = isRu
     ? ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][currentMonth]
     : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][currentMonth];
   
   const stats = {
-    daysThisMonth: habit.completionDates.filter(date => {
-      const [year, month] = date.split('-').map(Number);
-      return year === currentYear && month - 1 === currentMonth;
-    }).length,
-    
-    totalDays: habit.completionDates.length,
-    
-    currentStreak: calculateCurrentStreak(habit.completionDates),
-
-    bestStreak: calculateBestStreak(habit.completionDates),
-
-    dailyAverage: calculateDailyAverage(habit.completionDates),
-    
-    overallRate: calculateOverallRate(habit.completionDates, habit.createdAt)
+    daysThisMonth: new Set(allStats.filteredDates
+      .filter((date) => date.startsWith(currentMonthPrefix))
+      .map((date) => habitPeriodKey(date, habit.frequency))).size,
+    totalDays: allStats.completedPeriods,
+    currentStreak: allStats.currentStreak,
+    bestStreak: allStats.bestStreak,
+    dailyAverage: allStats.totalPeriods ? Number((allStats.completedPeriods / allStats.totalPeriods).toFixed(1)) : 0,
+    overallRate: allStats.completionRate,
   };
 
   /** Обёртка иконки + класс иконки — как карточки в HabitAnalytics (cyan / teal / …) */
@@ -69,7 +67,7 @@ function HabitStatsCard({
     {
       icon: TrendingUp,
       value: stats.currentStreak,
-      suffix: isRu ? 'дн.' : 'Day',
+      suffix: weekly ? (isRu ? 'нед.' : 'Wk') : (isRu ? 'дн.' : 'Day'),
       label: isRu ? 'Серия сейчас' : 'Current Streak',
       color: 'bg-indigo-500/10 text-indigo-500',
       wrapClass: 'p-1 min-[360px]:p-1.5 bg-indigo-100 dark:bg-indigo-900/30 rounded-md min-[360px]:rounded-lg',
@@ -78,7 +76,7 @@ function HabitStatsCard({
     {
       icon: Award,
       value: stats.bestStreak,
-      suffix: isRu ? 'дн.' : 'Days',
+      suffix: weekly ? (isRu ? 'нед.' : 'Wk') : (isRu ? 'дн.' : 'Days'),
       label: isRu ? 'Лучшая серия' : 'Best Streak',
       color: 'bg-orange-500/10 text-orange-500',
       wrapClass: 'p-1 min-[360px]:p-1.5 bg-orange-100 dark:bg-orange-900/30 rounded-md min-[360px]:rounded-lg',
@@ -87,7 +85,7 @@ function HabitStatsCard({
     {
       icon: Activity,
       value: stats.dailyAverage,
-      label: isRu ? 'Среднее в день' : 'Daily Avg.',
+      label: weekly ? (isRu ? 'Среднее в неделю' : 'Weekly Avg.') : (isRu ? 'Среднее в день' : 'Daily Avg.'),
       color: 'bg-pink-500/10 text-pink-500',
       wrapClass: 'p-1 min-[360px]:p-1.5 bg-violet-100 dark:bg-violet-900/30 rounded-md min-[360px]:rounded-lg',
       iconClass: 'w-3.5 h-3.5 min-[360px]:w-4 min-[360px]:h-4 text-violet-600 dark:text-violet-400',
@@ -167,81 +165,6 @@ function HabitStatsCard({
       </div>
     </div>
   );
-}
-
-// Utility functions
-function calculateCurrentStreak(dates: string[]): number {
-  if (!dates.length) return 0;
-  
-  const sortedDates = [...dates].sort().reverse();
-  const today = new Date().toISOString().split('T')[0];
-  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-  
-  if (sortedDates[0] !== today && sortedDates[0] !== yesterday) return 0;
-  
-  let streak = 1;
-  for (let i = 1; i < sortedDates.length; i++) {
-    const curr = new Date(sortedDates[i-1]);
-    const prev = new Date(sortedDates[i]);
-    const diffDays = (curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24);
-    
-    if (diffDays === 1) streak++;
-    else break;
-  }
-  
-  return streak;
-}
-
-function calculateBestStreak(dates: string[]): number {
-  if (!dates.length) return 0;
-  
-  const sortedDates = [...dates].sort();
-  let currentStreak = 1;
-  let bestStreak = 1;
-  
-  for (let i = 1; i < sortedDates.length; i++) {
-    const curr = new Date(sortedDates[i]);
-    const prev = new Date(sortedDates[i-1]);
-    const diffDays = (curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24);
-    
-    if (diffDays === 1) {
-      currentStreak++;
-      bestStreak = Math.max(bestStreak, currentStreak);
-    } else {
-      currentStreak = 1;
-    }
-  }
-  
-  return bestStreak;
-}
-
-function calculateDailyAverage(dates: string[]): number {
-  if (!dates.length) return 0;
-  const today = new Date();
-  const firstDate = new Date(dates[0]);
-  const days = Math.ceil((today.getTime() - firstDate.getTime()) / (1000 * 60 * 60 * 24));
-  return Number((dates.length / days).toFixed(1));
-}
-
-function calculateOverallRate(dates: string[], createdAt: string): number {
-  if (!createdAt || !dates.length) return 0;
-  const startDate = new Date(createdAt);
-  if (Number.isNaN(startDate.getTime())) return 0;
-
-  const todayKey = getLocalDateString();
-  const startKey = getLocalDateString(startDate);
-  const normalized = dates.map((d) => normalizeToLocalDateKey(d));
-  const uniqueCompletedDays = new Set(
-    normalized.filter((d) => d >= startKey && d <= todayKey),
-  ).size;
-
-  const today = new Date();
-  const totalDays = Math.max(
-    1,
-    Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)),
-  );
-  const pct = (uniqueCompletedDays / totalDays) * 100;
-  return Number(Math.min(100, Math.max(0, pct)).toFixed(2));
 }
 
 export default HabitStatsCard;

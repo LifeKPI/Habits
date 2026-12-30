@@ -1,6 +1,9 @@
-import React, { useState, useMemo } from 'react';
-import { X, Calendar, TrendingUp, Target, Clock, BarChart3, CalendarDays } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, X } from 'lucide-react';
 import type { Habit } from '../../types/habit';
+import { calculateHabitAnalytics, type HabitAnalyticsRange } from '../../utils/habitAnalytics';
+import { useLanguage } from '../../contexts/language-context';
+import { useDevice } from '../../contexts/DeviceContext';
 
 interface HabitStatsModalProps {
   habit: Habit;
@@ -8,320 +11,173 @@ interface HabitStatsModalProps {
   onClose: () => void;
 }
 
-type TimeRange = 'week' | 'month' | 'quarter' | 'year' | 'all';
+type TimeRange = HabitAnalyticsRange;
 
-export const HabitStatsModal: React.FC<HabitStatsModalProps> = ({
-  habit,
-  isOpen,
-  onClose,
-}) => {
+function viewportSize() {
+  if (typeof window === 'undefined') return { width: '100vw', height: '100vh' };
+  const zoom = Number.parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  return {
+    width: `${(window.visualViewport?.width ?? window.innerWidth) / zoom}px`,
+    height: `${(window.visualViewport?.height ?? window.innerHeight) / zoom}px`,
+  };
+}
+
+export const HabitStatsModal: React.FC<HabitStatsModalProps> = ({ habit, isOpen, onClose }) => {
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
+  const [viewport, setViewport] = useState(viewportSize);
+  const { language } = useLanguage();
+  const { deviceType } = useDevice();
+  const ru = language === 'ru';
+  const mobile = deviceType === 'mobile';
+  const weekly = habit.frequency === 'weekly';
+  const stats = useMemo(() => calculateHabitAnalytics(habit, timeRange), [habit, timeRange]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const updateViewport = () => setViewport(viewportSize());
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('resize', updateViewport);
+    window.visualViewport?.addEventListener('resize', updateViewport);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('resize', updateViewport);
+      window.visualViewport?.removeEventListener('resize', updateViewport);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  // Отладочная информация
-  console.log('HabitStatsModal открыт для привычки:', habit.title);
-
-  // Вычисляем статистику
-  const stats = useMemo(() => {
-    const completionDates = habit.completionDates || [];
-    const today = new Date();
-    
-    // Определяем диапазон дат
-    let startDate: Date;
-    switch (timeRange) {
-      case 'week':
-        startDate = new Date(today);
-        startDate.setDate(today.getDate() - 7);
-        break;
-      case 'month':
-        startDate = new Date(today);
-        startDate.setMonth(today.getMonth() - 1);
-        break;
-      case 'quarter':
-        startDate = new Date(today);
-        startDate.setMonth(today.getMonth() - 3);
-        break;
-      case 'year':
-        startDate = new Date(today);
-        startDate.setFullYear(today.getFullYear() - 1);
-        break;
-      default:
-        startDate = new Date(habit.createdAt);
-    }
-
-    // Фильтруем даты по диапазону
-    const filteredDates = completionDates.filter(date => {
-      const dateObj = new Date(date);
-      return dateObj >= startDate && dateObj <= today;
-    });
-
-    // Вычисляем общее количество дней в диапазоне
-    const totalDays = Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-    
-    // Вычисляем процент выполнения
-    const completionRate = totalDays > 0 ? Math.round((filteredDates.length / totalDays) * 100) : 0;
-
-    // Вычисляем текущую серию
-    const sortedDates = completionDates
-      .map(date => new Date(date))
-      .sort((a, b) => b.getTime() - a.getTime());
-
-    let currentStreak = 0;
-    let checkDate = new Date(today);
-    checkDate.setHours(0, 0, 0, 0);
-
-    for (const date of sortedDates) {
-      const dateStr = date.toISOString().split('T')[0];
-      const checkDateStr = checkDate.toISOString().split('T')[0];
-      
-      if (dateStr === checkDateStr) {
-        currentStreak++;
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-
-    // Вычисляем лучшую серию
-    let bestStreak = 0;
-    let tempStreak = 0;
-    let prevDate: Date | null = null;
-
-    for (const date of sortedDates) {
-      if (prevDate) {
-        const diffDays = Math.ceil((prevDate.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-        if (diffDays === 1) {
-          tempStreak++;
-        } else {
-          bestStreak = Math.max(bestStreak, tempStreak);
-          tempStreak = 1;
-        }
-      } else {
-        tempStreak = 1;
-      }
-      prevDate = date;
-    }
-    bestStreak = Math.max(bestStreak, tempStreak);
-
-    // Создаем календарь для визуализации
-    const calendarData = [];
-    const currentDate = new Date(startDate);
-    
-    while (currentDate <= today) {
-      const dateStr = currentDate.toISOString().split('T')[0];
-      const isCompleted = completionDates.includes(dateStr);
-      const isToday = dateStr === today.toISOString().split('T')[0];
-      
-      calendarData.push({
-        date: dateStr,
-        isCompleted,
-        isToday,
-        dayOfWeek: currentDate.getDay(),
-        dayOfMonth: currentDate.getDate()
-      });
-      
-      currentDate.setDate(currentDate.getDate() + 1);
-    }
-
-    return {
-      totalDays,
-      completedDays: filteredDates.length,
-      completionRate,
-      currentStreak,
-      bestStreak,
-      calendarData,
-      filteredDates
-    };
-  }, [habit, timeRange]);
-
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('ru-RU', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric'
+    const [year, month, day] = dateStr.split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString(ru ? 'ru-RU' : 'en-US', {
+      day: 'numeric', month: 'short', year: 'numeric',
     });
   };
-
-  const getTimeRangeLabel = (range: TimeRange) => {
-    switch (range) {
-      case 'week': return 'Неделя';
-      case 'month': return 'Месяц';
-      case 'quarter': return 'Квартал';
-      case 'year': return 'Год';
-      case 'all': return 'Все время';
-    }
+  const rangeLabels: Record<TimeRange, string> = ru
+    ? { week: 'Неделя', month: 'Месяц', quarter: 'Квартал', year: 'Год', all: 'Всё время' }
+    : { week: 'Week', month: 'Month', quarter: 'Quarter', year: 'Year', all: 'All time' };
+  const periodWord = (count: number) => {
+    if (!ru) return weekly ? (count === 1 ? 'week' : 'weeks') : (count === 1 ? 'day' : 'days');
+    const plural = new Intl.PluralRules('ru').select(count);
+    const words = weekly ? { one: 'неделя', few: 'недели', many: 'недель' } : { one: 'день', few: 'дня', many: 'дней' };
+    return words[plural as keyof typeof words] ?? words.many;
   };
+  const totalPeriodWord = (count: number) => {
+    if (!ru) return periodWord(count);
+    const plural = new Intl.PluralRules('ru').select(count);
+    return weekly ? (plural === 'one' ? 'недели' : 'недель') : (plural === 'one' ? 'дня' : 'дней');
+  };
+  const metrics = [
+    { label: ru ? 'Выполнено' : 'Completed', value: stats.completedPeriods, detail: `${ru ? 'из' : 'of'} ${stats.totalPeriods} ${totalPeriodWord(stats.totalPeriods)}`, marker: 'bg-blue-100 dark:bg-blue-900/40' },
+    { label: ru ? 'Процент' : 'Rate', value: `${stats.completionRate}%`, detail: ru ? 'выполнения' : 'completed', marker: 'bg-emerald-100 dark:bg-emerald-900/40' },
+    { label: ru ? 'Текущая серия' : 'Current streak', value: stats.currentStreak, detail: `${periodWord(stats.currentStreak)} ${ru ? 'подряд' : 'in a row'}`, marker: 'bg-amber-100 dark:bg-amber-900/40' },
+    { label: ru ? 'Лучшая серия' : 'Best streak', value: stats.bestStreak, detail: `${periodWord(stats.bestStreak)} ${ru ? 'подряд' : 'in a row'}`, marker: 'bg-violet-100 dark:bg-violet-900/40' },
+  ];
+  const title = ru ? 'Статистика привычки' : 'Habit statistics';
+  const weekdays = ru ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-black/70 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-gray-100 dark:scrollbar-track-gray-800 hover:scrollbar-thumb-gray-400 dark:hover:scrollbar-thumb-gray-500">
-        <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-3">
-            <BarChart3 className="w-6 h-6 text-blue-500" />
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Статистика привычки: {habit.title || 'Неизвестная привычка'}
-            </h2>
+    <div
+      className={`habit-stats-overlay ${mobile ? 'habit-stats-overlay--mobile' : ''}`}
+      style={{ width: viewport.width, height: viewport.height }}
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="habit-stats-title"
+        className={`habit-stats-dialog ${mobile ? 'habit-stats-dialog--mobile' : ''} border border-gray-200 bg-gray-50 shadow-2xl dark:border-gray-700 dark:bg-gray-900`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="habit-stats-header border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+          {mobile && (
+            <button type="button" className="habit-stats-close text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" onClick={onClose} aria-label={ru ? 'Назад' : 'Back'}>
+              <ArrowLeft aria-hidden="true" />
+            </button>
+          )}
+          <div className="habit-stats-heading min-w-0">
+            <h2 id="habit-stats-title" className="font-semibold text-gray-900 dark:text-white">{title}</h2>
+            <p className="truncate text-gray-500 dark:text-gray-400" title={habit.title}>{habit.title}</p>
           </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-          >
-            <X className="w-6 h-6" />
-          </button>
+          {!mobile && (
+            <button type="button" className="habit-stats-close text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" onClick={onClose} aria-label={ru ? 'Закрыть' : 'Close'}>
+              <X aria-hidden="true" />
+            </button>
+          )}
+          {mobile && <span className="habit-stats-close" aria-hidden="true" />}
         </div>
 
-        <div className="p-6 space-y-6">
-          {/* Выбор периода */}
-          <div className="flex flex-wrap gap-2">
-            {(['week', 'month', 'quarter', 'year', 'all'] as TimeRange[]).map((range) => (
-              <button
-                key={range}
-                onClick={() => setTimeRange(range)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  timeRange === range
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-                }`}
-              >
-                {getTimeRangeLabel(range)}
-              </button>
-            ))}
-          </div>
-
-          {/* Основная статистика */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Target className="w-5 h-5 text-blue-500" />
-                <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
-                  Выполнено
-                </span>
-              </div>
-              <div className="text-2xl font-bold text-blue-900 dark:text-blue-100">
-                {stats.completedDays}
-              </div>
-              <div className="text-xs text-blue-600 dark:text-blue-400">
-                из {stats.totalDays} дней
-              </div>
-            </div>
-
-            <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="w-5 h-5 text-green-500" />
-                <span className="text-sm font-medium text-green-700 dark:text-green-300">
-                  Процент
-                </span>
-              </div>
-              <div className="text-2xl font-bold text-green-900 dark:text-green-100">
-                {stats.completionRate}%
-              </div>
-              <div className="text-xs text-green-600 dark:text-green-400">
-                выполнения
-              </div>
-            </div>
-
-            <div className="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Clock className="w-5 h-5 text-orange-500" />
-                <span className="text-sm font-medium text-orange-700 dark:text-orange-300">
-                  Текущая серия
-                </span>
-              </div>
-              <div className="text-2xl font-bold text-orange-900 dark:text-orange-100">
-                {stats.currentStreak}
-              </div>
-              <div className="text-xs text-orange-600 dark:text-orange-400">
-                дней подряд
-              </div>
-            </div>
-
-            <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <CalendarDays className="w-5 h-5 text-purple-500" />
-                <span className="text-sm font-medium text-purple-700 dark:text-purple-300">
-                  Лучшая серия
-                </span>
-              </div>
-              <div className="text-2xl font-bold text-purple-900 dark:text-purple-100">
-                {stats.bestStreak}
-              </div>
-              <div className="text-xs text-purple-600 dark:text-purple-400">
-                дней подряд
-              </div>
-            </div>
-          </div>
-
-          {/* Календарь визуализации */}
-          <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <Calendar className="w-5 h-5" />
-              Календарь выполнения
-            </h3>
-            
-            <div className="grid grid-cols-7 gap-1 text-xs">
-              {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((day) => (
-                <div key={day} className="p-2 text-center font-medium text-gray-500 dark:text-gray-400">
-                  {day}
-                </div>
-              ))}
-              
-              {stats.calendarData.map((day, index) => (
-                <div
-                  key={day.date}
-                  className={`p-2 text-center rounded ${
-                    day.isCompleted
-                      ? 'bg-green-500 text-white'
-                      : day.isToday
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
-                  }`}
-                  title={`${formatDate(day.date)}: ${day.isCompleted ? 'Выполнено' : 'Не выполнено'}`}
+        <div className="habit-stats-scroll scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 dark:scrollbar-thumb-gray-600 dark:scrollbar-track-gray-800">
+          <div className="habit-stats-body">
+            <div className="habit-stats-tabs" role="group" aria-label={ru ? 'Период статистики' : 'Statistics period'}>
+              {(['week', 'month', 'quarter', 'year', 'all'] as TimeRange[]).map((range) => (
+                <button
+                  type="button"
+                  key={range}
+                  onClick={() => setTimeRange(range)}
+                  aria-pressed={timeRange === range}
+                  className={`relative overflow-hidden rounded-lg font-medium transition-colors ${timeRange === range
+                    ? 'bg-[#4169FF] text-white shadow-md hover:bg-blue-700'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
                 >
-                  {day.dayOfMonth}
+                  {timeRange === range && <span className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-tr from-white/0 to-white opacity-30 mix-blend-hard-light" aria-hidden="true" />}
+                  <span className="relative">{rangeLabels[range]}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="habit-stats-metrics">
+              {metrics.map((metric) => (
+                <div key={metric.label} className="habit-stats-metric rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                  <div className="habit-stats-metric-label text-gray-600 dark:text-gray-300">
+                    <span className={`habit-stats-marker rounded-full ${metric.marker}`} aria-hidden="true" />
+                    <span>{metric.label}</span>
+                  </div>
+                  <div className="habit-stats-value font-semibold tabular-nums text-gray-900 dark:text-white">{metric.value}</div>
+                  <div className="habit-stats-detail text-gray-500 dark:text-gray-400">{metric.detail}</div>
                 </div>
               ))}
             </div>
-            
-            <div className="flex items-center gap-4 mt-4 text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-green-500 rounded"></div>
-                <span className="text-gray-600 dark:text-gray-400">Выполнено</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-blue-500 rounded"></div>
-                <span className="text-gray-600 dark:text-gray-400">Сегодня</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-gray-200 dark:bg-gray-700 rounded"></div>
-                <span className="text-gray-600 dark:text-gray-400">Не выполнено</span>
-              </div>
-            </div>
-          </div>
 
-          {/* Список выполненных дней */}
-          {stats.filteredDates.length > 0 && (
-            <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                Выполненные дни
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                {stats.filteredDates
-                  .sort((a, b) => b.localeCompare(a))
-                  .map((date) => (
-                    <div
-                      key={date}
-                      className="flex items-center gap-2 p-2 bg-green-100 dark:bg-green-900/30 rounded-lg"
-                    >
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <span className="text-sm text-green-800 dark:text-green-200">
-                        {formatDate(date)}
-                      </span>
-                    </div>
-                  ))}
+            <section className="habit-stats-section rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+              <h3 className="habit-stats-section-title font-semibold text-gray-900 dark:text-white">{ru ? 'Календарь выполнения' : 'Completion calendar'}</h3>
+              <div className="habit-stats-calendar">
+                {weekdays.map((day) => <div key={day} className="habit-stats-weekday text-gray-500 dark:text-gray-400">{day}</div>)}
+                {stats.calendarData.map((day, index) => (
+                  <div
+                    key={day.date}
+                    style={index === 0 ? { gridColumnStart: day.column } : undefined}
+                    className={`habit-stats-day ${day.isCompleted
+                      ? 'bg-[#4169FF] text-white'
+                      : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'} ${day.isToday ? 'ring-2 ring-blue-400 ring-inset' : ''}`}
+                    title={`${formatDate(day.date)}: ${day.isCompleted ? (ru ? 'Выполнено' : 'Completed') : (ru ? 'Не выполнено' : 'Not completed')}`}
+                  >{day.dayOfMonth}</div>
+                ))}
               </div>
-            </div>
-          )}
+              <div className="habit-stats-legend text-gray-500 dark:text-gray-400">
+                <span><i className="bg-[#4169FF]" />{ru ? 'Выполнено' : 'Completed'}</span>
+                <span><i className="bg-white ring-2 ring-inset ring-blue-400 dark:bg-gray-800" />{ru ? 'Сегодня' : 'Today'}</span>
+                <span><i className="bg-gray-100 dark:bg-gray-700" />{ru ? 'Не выполнено' : 'Not completed'}</span>
+              </div>
+            </section>
+
+            {stats.filteredDates.length > 0 && (
+              <section className="habit-stats-section rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                <h3 className="habit-stats-section-title font-semibold text-gray-900 dark:text-white">{ru ? 'Выполненные дни' : 'Completed days'}</h3>
+                <div className="habit-stats-completed">
+                  {[...stats.filteredDates].sort((a, b) => b.localeCompare(a)).map((date) => (
+                    <div key={date} className="habit-stats-completed-date rounded-md bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200">{formatDate(date)}</div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import type { Habit } from '../types/habit';
 import { getLocalDateString, normalizeToLocalDateKey, parseLocalDateFromKey } from './date';
+import { calculateHabitAnalytics } from './habitAnalytics';
 
 // Определяем типы для расписания привычек
 export type WeekDay = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
@@ -363,98 +364,19 @@ export function getHabitStreakDisplay(habit: Habit): string {
   return `${streak} дней подряд`;
 }
 
-function getMondayOfWeekContaining(date: Date): Date {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  return d;
-}
-
-/**
- * Текущая серия подряд до «сегодня»: допускается последняя отметка «вчера» (как в HabitList).
- * Не путать с {@link calculateHabitStreak} — там максимальная серия за всё время.
- */
+/** Current consecutive days or weeks, including yesterday or last week when appropriate. */
 export function calculateCurrentConsecutiveStreak(habit: Habit): number {
-  const completionDates = habit.completionDates || [];
-  if (!completionDates.length) return 0;
-
-  if (habit.frequency === 'weekly') {
-    const mondayKeyOf = (dateStr: string) => {
-      const d = parseLocalDateFromKey(normalizeToLocalDateKey(dateStr));
-      return getLocalDateString(getMondayOfWeekContaining(d));
-    };
-    const weekKeys = new Set(completionDates.map(mondayKeyOf));
-    const sortedWeeks = [...weekKeys].sort().reverse();
-    if (!sortedWeeks.length) return 0;
-
-    const thisMondayKey = getLocalDateString(getMondayOfWeekContaining(new Date()));
-    const thisMon = parseLocalDateFromKey(normalizeToLocalDateKey(thisMondayKey));
-    const prevMon = new Date(thisMon);
-    prevMon.setDate(prevMon.getDate() - 7);
-    const lastMondayKey = getLocalDateString(prevMon);
-
-    const top = sortedWeeks[0];
-    if (top !== thisMondayKey && top !== lastMondayKey) return 0;
-
-    let streak = 1;
-    let current = parseLocalDateFromKey(normalizeToLocalDateKey(sortedWeeks[0]));
-
-    for (let i = 1; i < sortedWeeks.length; i++) {
-      const w = parseLocalDateFromKey(normalizeToLocalDateKey(sortedWeeks[i]));
-      const diffDays = Math.round((current.getTime() - w.getTime()) / (1000 * 60 * 60 * 24));
-      if (diffDays === 7) {
-        streak++;
-        current = w;
-      } else {
-        break;
-      }
-    }
-    return streak;
-  }
-
-  const sortedDates = completionDates
-    .map((dateStr) => parseLocalDateFromKey(normalizeToLocalDateKey(dateStr)))
-    .sort((a, b) => b.getTime() - a.getTime());
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  let streak = 0;
-  let previousDate = today;
-  let firstIteration = true;
-
-  for (const date of sortedDates) {
-    const d = new Date(date);
-    d.setHours(0, 0, 0, 0);
-    const diffDays = Math.floor((previousDate.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
-
-    if (diffDays === 1 || (firstIteration && diffDays === 0)) {
-      streak++;
-    } else if (diffDays > 1) {
-      break;
-    }
-    firstIteration = false;
-    previousDate = d;
-  }
-
-  return streak;
+  return calculateHabitAnalytics(habit, 'all', new Date(), false).currentStreak;
 }
 
 /** Текст актуальной серии (см. {@link calculateCurrentConsecutiveStreak}) */
-export function getCurrentStreakDisplay(habit: Habit): string {
+export function getCurrentStreakDisplay(habit: Habit, language: 'ru' | 'en' = 'ru'): string {
   const streak = calculateCurrentConsecutiveStreak(habit);
-  if (habit.frequency === 'weekly') {
-    if (streak === 0) return '0 недель подряд';
-    if (streak === 1) return '1 неделя подряд';
-    if (streak < 5) return `${streak} недели подряд`;
-    return `${streak} недель подряд`;
-  }
-  if (streak === 0) return '0 дней подряд';
-  if (streak === 1) return '1 день подряд';
-  if (streak < 5) return `${streak} дня подряд`;
-  return `${streak} дней подряд`;
+  const weekly = habit.frequency === 'weekly';
+  if (language === 'en') return `${streak} ${weekly ? (streak === 1 ? 'week' : 'weeks') : (streak === 1 ? 'day' : 'days')} in a row`;
+  const plural = new Intl.PluralRules('ru').select(streak);
+  const words = weekly ? { one: 'неделя', few: 'недели', many: 'недель' } : { one: 'день', few: 'дня', many: 'дней' };
+  return `${streak} ${words[plural as keyof typeof words] ?? words.many} подряд`;
 }
 
 /**

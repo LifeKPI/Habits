@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { Check, CheckCircle2, Calendar, Edit2, Trash2, Clock, BarChart2, GripVertical, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Habit } from '../../types/habit';
 import { habitIcons } from '../../types/habit';
-import { getLocalDateString, normalizeToLocalDateKey } from '../../utils/date';
+import { getLocalDateString, normalizeToLocalDateKey, parseLocalDateFromKey } from '../../utils/date';
 import {
   isHabitCompletedForDate,
   calculateCurrentConsecutiveStreak,
@@ -42,8 +42,6 @@ type WeeklyHabitTrackerProps = {
   /** null — создать новую привычку */
   onEdit?: (habit: Habit | null) => void;
   onDelete?: (habit: Habit) => void;
-  onToggleToday?: (habit: Habit) => void;
-  onTogglePreviousDay?: (habit: Habit) => void;
   onViewStats?: (habit: Habit) => void;
   onSaveAsTemplate?: (habit: Habit) => void;
   onReorder?: (orderedHabitIds: string[]) => Promise<void> | void;
@@ -59,8 +57,6 @@ function WeeklyHabitTracker({
   onToggle,
   onEdit,
   onDelete,
-  onToggleToday,
-  onTogglePreviousDay,
   onViewStats,
   onSaveAsTemplate: _onSaveAsTemplate,
   onReorder,
@@ -216,6 +212,7 @@ function WeeklyHabitTracker({
   // Проверка статуса привычки
   const isHabitCompletedForToday = (habit: Habit): boolean => {
     const today = getLocalDateString(new Date());
+    if (habit.frequency === 'weekly') return isWeeklyHabitCompletedForDate(habit, today);
     return isHabitCompletedForDate(habit, today);
   };
 
@@ -229,6 +226,20 @@ function WeeklyHabitTracker({
   const vibrateOnHabitToggle = () => {
     if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
     navigator.vibrate(18);
+  };
+
+  const weekKeysForDate = (dateKey: string): string[] => {
+    const monday = getMonday(parseLocalDateFromKey(normalizeToLocalDateKey(dateKey)));
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + index);
+      return getLocalDateString(date);
+    });
+  };
+
+  const isWeeklyHabitCompletedForDate = (habit: Habit, dateKey: string): boolean => {
+    const weekSet = new Set(weekKeysForDate(dateKey));
+    return (habit.completionDates || []).some((date) => weekSet.has(normalizeToLocalDateKey(date)));
   };
 
   // Проверка выполнения еженедельной привычки за текущую неделю
@@ -245,7 +256,9 @@ function WeeklyHabitTracker({
   const weekDays = useMemo(() => {
     const monday = getMonday(weekStartDate);
     const days: { date: Date; label: string; dateKey: string }[] = [];
-    const dayLabels = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const dayLabels = language === 'ru'
+      ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+      : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     for (let i = 0; i < 7; i++) {
       const date = new Date(monday);
@@ -258,7 +271,7 @@ function WeeklyHabitTracker({
     }
 
     return days;
-  }, [weekStartDate]);
+  }, [weekStartDate, language]);
 
   const weekRange = (() => {
     const first = weekDays[0].date;
@@ -376,27 +389,33 @@ function WeeklyHabitTracker({
 
     // Для еженедельных привычек обрабатываем по-другому
     if (habit.frequency === 'weekly') {
-      const isCompleted = isWeeklyHabitCompletedForWeek(effectiveNow);
-      const weekKeys = weekDays.map((day) => day.dateKey);
-      const nextDone = !isCompleted;
+      const isCompleted = isWeeklyHabitCompletedForDate(effectiveNow, dateKey);
+      const weekKeys = weekKeysForDate(dateKey);
+      const today = getLocalDateString(new Date());
+      const targetDate = weekKeys.includes(today) ? today : dateKey;
+      if (habit.isNumeric && !isCompleted) {
+        const currentValue = habit.numericCompletionData?.[targetDate] || 0;
+        setNumericModal({ habitId, dateKey: targetDate, currentValue });
+        setNumericInput(currentValue > 0 ? currentValue.toString() : '');
+        return;
+      }
       vibrateOnHabitToggle();
-      const patch: Record<string, boolean> = {};
-      for (const k of weekKeys) patch[k] = nextDone;
+      const patch: Record<string, boolean> = isCompleted
+        ? Object.fromEntries(effectiveNow.completionDates
+          .map(normalizeToLocalDateKey)
+          .filter((key) => weekKeys.includes(key))
+          .map((key) => [key, false]))
+        : { [targetDate]: true };
       setCompletionOverride((prev) => ({ ...prev, [habitId]: { ...prev[habitId], ...patch } }));
 
       try {
         if (isCompleted) {
-          for (const key of weekKeys) {
-            const dates = habit.completionDates || [];
-            for (const raw of dates) {
-              if (normalizeToLocalDateKey(raw) === key) {
-                await onToggle(habitId, raw, false);
-              }
+          for (const raw of effectiveNow.completionDates) {
+            if (weekKeys.includes(normalizeToLocalDateKey(raw))) {
+              await onToggle(habitId, raw, false);
             }
           }
         } else {
-          const today = getLocalDateString(new Date());
-          const targetDate = weekKeys.includes(today) ? today : weekKeys[0];
           await onToggle(habitId, targetDate, true);
           createConfettiEffect(habit.color?.trim() || undefined);
         }
@@ -597,7 +616,7 @@ function WeeklyHabitTracker({
                   </div>
                   {currentStreak > 0 && (
                     <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-gray-500 dark:text-gray-400 min-[380px]:text-sm min-[380px]:line-clamp-1">
-                      {getCurrentStreakDisplay(effectiveHabit)}
+                      {getCurrentStreakDisplay(effectiveHabit, language === 'ru' ? 'ru' : 'en')}
                     </p>
                   )}
                 </div>
@@ -636,7 +655,9 @@ function WeeklyHabitTracker({
 
                 <div className="habit-tracker-mobile-days grid w-full min-w-0 grid-cols-7 gap-1 sm:gap-1.5">
                   {weekDays.map((day) => {
-                    const isCompleted = isHabitCompletedForDate(effectiveHabit, day.dateKey);
+                    const isCompleted = habit.frequency === 'weekly'
+                      ? isWeeklyHabitCompletedForWeek(effectiveHabit)
+                      : isHabitCompletedForDate(effectiveHabit, day.dateKey);
                     const isToday = day.dateKey === getLocalDateString(new Date());
                     const nd = habit.numericCompletionData || {};
                     const numericValue = habit.isNumeric
@@ -651,7 +672,9 @@ function WeeklyHabitTracker({
                         key={day.dateKey}
                         type="button"
                         onClick={() => handleToggle(habit.id, day.dateKey)}
-                        aria-label={`${isCompleted ? (language === 'ru' ? 'Снять отметку' : 'Unmark') : (language === 'ru' ? 'Отметить' : 'Mark')} — ${day.label} ${formatShortDate(day.date)}`}
+                        aria-label={habit.frequency === 'weekly'
+                          ? `${isCompleted ? (language === 'ru' ? 'Снять отметку за неделю' : 'Unmark week') : (language === 'ru' ? 'Отметить неделю' : 'Mark week')} — ${habit.title}, ${weekRange}`
+                          : `${isCompleted ? (language === 'ru' ? 'Снять отметку' : 'Unmark') : (language === 'ru' ? 'Отметить' : 'Mark')} — ${habit.title}, ${day.label} ${formatShortDate(day.date)}`}
                         className={`flex aspect-square w-full min-h-0 min-w-0 max-w-full items-center justify-center rounded-md border-2 p-0.5 text-[10px] font-bold leading-none transition-all duration-200 active:scale-[0.97] min-[360px]:rounded-lg min-[360px]:text-xs sm:text-sm ${
                           isCompleted ? 'relative overflow-hidden' : ''
                         } ${
@@ -743,7 +766,7 @@ function WeeklyHabitTracker({
                 const habitColor = habit.color || '';
 
                 const currentStreak = calculateCurrentConsecutiveStreak(effectiveHabit);
-                const streakDisplay = getCurrentStreakDisplay(effectiveHabit);
+                const streakDisplay = getCurrentStreakDisplay(effectiveHabit, language === 'ru' ? 'ru' : 'en');
                 return (
                   <div
                     key={habit.id}
@@ -817,30 +840,38 @@ function WeeklyHabitTracker({
                                 style={{ top: menuPos.top, left: menuPos.left, zIndex: menuZIndex }}
                               >
                                 <div className="py-1.5">
-                                  {onToggleToday && (
                                     <button
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        onToggleToday(habit);
+                                        void handleToggle(habit.id, getLocalDateString());
                                         setOpenMenuId(null);
                                       }}
                                       className="w-full px-4 py-2.5 text-left text-sm text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 flex items-center gap-2.5 transition-colors"
                                     >
                                       <CheckCircle2 className="w-4 h-4" />
-                                      {isHabitCompletedForToday(habit) ? 'Снять отметку' : 'Отметить сегодня'}
+                                      {habit.frequency === 'weekly'
+                                        ? (isHabitCompletedForToday(habit)
+                                          ? (language === 'ru' ? 'Снять отметку за эту неделю' : 'Unmark this week')
+                                          : (language === 'ru' ? 'Отметить эту неделю' : 'Mark this week'))
+                                        : (isHabitCompletedForToday(habit)
+                                          ? (language === 'ru' ? 'Снять отметку за сегодня' : 'Unmark today')
+                                          : (language === 'ru' ? 'Отметить сегодня' : 'Mark today'))}
                                     </button>
-                                  )}
-                                  {onTogglePreviousDay && habit.frequency === 'daily' && (
+                                  {habit.frequency === 'daily' && (
                                     <button
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        onTogglePreviousDay(habit);
+                                        const yesterday = new Date();
+                                        yesterday.setDate(yesterday.getDate() - 1);
+                                        void handleToggle(habit.id, getLocalDateString(yesterday));
                                         setOpenMenuId(null);
                                       }}
                                       className="w-full px-4 py-2.5 text-left text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 flex items-center gap-2.5 transition-colors"
                                     >
                                       <Calendar className="w-4 h-4" />
-                                      {isHabitCompletedForYesterday(habit) ? 'Снять за вчера' : 'Отметить за вчера'}
+                                      {isHabitCompletedForYesterday(habit)
+                                        ? (language === 'ru' ? 'Снять за вчера' : 'Unmark yesterday')
+                                        : (language === 'ru' ? 'Отметить за вчера' : 'Mark yesterday')}
                                     </button>
                                   )}
                                   {onViewStats && (
@@ -867,7 +898,7 @@ function WeeklyHabitTracker({
                                       className="w-full px-4 py-2.5 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2.5 transition-colors"
                                     >
                                       <Edit2 className="w-4 h-4" />
-                                      Редактировать
+                                      {language === 'ru' ? 'Редактировать' : 'Edit'}
                                     </button>
                                   )}
                                   {onDelete && (
@@ -880,7 +911,7 @@ function WeeklyHabitTracker({
                                       className="w-full px-4 py-2.5 text-left text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-2.5 transition-colors"
                                     >
                                       <Trash2 className="w-4 h-4" />
-                                      Удалить
+                                      {language === 'ru' ? 'Удалить' : 'Delete'}
                                     </button>
                                   )}
                                 </div>

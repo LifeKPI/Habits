@@ -210,6 +210,12 @@ function HabitPageContent() {
     )
   }
 
+  const removeHabit = (habitId: string) => {
+    setHabits((current) => current.filter((habit) => habit.id !== habitId))
+    setDetailHabitId(null)
+    setStatsHabitId(null)
+  }
+
   const requestDelete = (habit: Habit) => {
     let skipConfirmation = false
     try {
@@ -218,8 +224,7 @@ function HabitPageContent() {
       // Deletion still works if browser storage is restricted.
     }
     if (skipConfirmation) {
-      setHabits((current) => current.filter((item) => item.id !== habit.id))
-      setDetailHabitId(null)
+      removeHabit(habit.id)
       return
     }
     setDeleteHabitId(habit.id)
@@ -234,9 +239,7 @@ function HabitPageContent() {
       }
     }
     if (deleteHabitId) {
-      setHabits((current) => current.filter((habit) => habit.id !== deleteHabitId))
-      setDetailHabitId(null)
-      setStatsHabitId(null)
+      removeHabit(deleteHabitId)
     }
     setDeleteHabitId(null)
   }
@@ -266,13 +269,6 @@ function HabitPageContent() {
             onEdit={(habit) => (habit ? openEditForm(habit) : openCreateForm())}
             onDelete={requestDelete}
             onToggle={toggleHabitDate}
-            onToggleToday={(habit) => void toggleHabitDate(habit.id, getLocalDateString(), !habit.completionDates.includes(getLocalDateString()))}
-            onTogglePreviousDay={(habit) => {
-              const yesterday = new Date()
-              yesterday.setDate(yesterday.getDate() - 1)
-              const key = getLocalDateString(yesterday)
-              void toggleHabitDate(habit.id, key, !habit.completionDates.some((date) => normalizeToLocalDateKey(date) === key))
-            }}
             onViewStats={(habit) => setStatsHabitId(habit.id)}
             onReorder={reorderHabits}
             onOpenHabitDetail={(habit) => setDetailHabitId(habit.id)}
@@ -312,10 +308,7 @@ function HabitPageContent() {
           }}
           onEditHabit={openEditForm}
           onToggleHabitDate={toggleHabitDate}
-          onConfirmDeleteHabit={(habitId) => {
-            const habit = habits.find((item) => item.id === habitId)
-            if (habit) requestDelete(habit)
-          }}
+          onConfirmDeleteHabit={removeHabit}
         />
       )}
 
