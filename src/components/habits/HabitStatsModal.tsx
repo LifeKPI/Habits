@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import type { Habit } from '../../types/habit';
 import { calculateHabitAnalytics, type HabitAnalyticsRange } from '../../utils/habitAnalytics';
 import { useLanguage } from '../../contexts/language-context';
@@ -105,11 +105,6 @@ export const HabitStatsModal: React.FC<HabitStatsModalProps> = ({ habit, isOpen,
             <h2 id="habit-stats-title" className="font-semibold text-gray-900 dark:text-white">{title}</h2>
             <p className="truncate text-gray-500 dark:text-gray-400" title={habit.title}>{habit.title}</p>
           </div>
-          {!mobile && (
-            <button type="button" className="habit-stats-close text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white" onClick={onClose} aria-label={ru ? 'Закрыть' : 'Close'}>
-              <X aria-hidden="true" />
-            </button>
-          )}
           {mobile && <span className="habit-stats-close" aria-hidden="true" />}
         </div>
 
