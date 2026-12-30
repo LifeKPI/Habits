@@ -730,12 +730,6 @@ function WeeklyHabitTracker({
               <div className="flex min-w-0 items-center justify-between gap-2 sm:gap-3">
                 <div className="habit-tracker-heading-group flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
                   <h2 className="text-xl font-medium text-gray-800 dark:text-gray-200">{language === 'ru' ? 'Еженедельный трекинг' : 'Weekly tracking'}</h2>
-                  <div className="habit-tracker-week-nav flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
-                    <button type="button" onClick={goPrevWeek} className="habit-tracker-week-arrow inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-300 dark:hover:bg-slate-700" aria-label={language === 'ru' ? 'Предыдущая неделя' : 'Previous week'}><ChevronLeft className="h-5 w-5" /></button>
-                    <span aria-live="polite" className="habit-tracker-week-label whitespace-nowrap px-1 text-center text-base font-medium text-slate-700 dark:text-slate-200">{weekRange}</span>
-                    <button type="button" onClick={goNextWeek} className="habit-tracker-week-arrow inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-300 dark:hover:bg-slate-700" aria-label={language === 'ru' ? 'Следующая неделя' : 'Next week'}><ChevronRight className="h-5 w-5" /></button>
-                  </div>
-                  {!isCurrentWeek && <button type="button" onClick={goCurrentWeek} className="rounded-lg px-2 py-1 text-sm font-medium text-blue-600 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-blue-300 dark:hover:bg-slate-800">{language === 'ru' ? 'Эта неделя' : 'This week'}</button>}
                 </div>
                 {onCreateHabit && (
                   <button
@@ -752,13 +746,19 @@ function WeeklyHabitTracker({
 
             {/* Habits list */}
             <div>
-              {dailyHabits.some((habit) => habit.frequency !== 'weekly') && (
-                <div className="habit-tracker-column-heading border-b border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400" aria-hidden="true">
-                  <div className="habit-tracker-column-days">
-                    {weekDays.map((day) => <span key={day.dateKey}>{day.label}</span>)}
+                <div className="habit-tracker-column-heading border-b border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                  <div className="habit-tracker-column-navigation">
+                    <div className="habit-tracker-week-nav flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
+                      <button type="button" onClick={goPrevWeek} className="habit-tracker-week-arrow inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-300 dark:hover:bg-slate-700" aria-label={language === 'ru' ? 'Предыдущая неделя' : 'Previous week'}><ChevronLeft className="h-5 w-5" /></button>
+                      <span aria-live="polite" className="habit-tracker-week-label whitespace-nowrap px-1 text-center text-base font-medium text-slate-700 dark:text-slate-200">{weekRange}</span>
+                      <button type="button" onClick={goNextWeek} className="habit-tracker-week-arrow inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-300 dark:hover:bg-slate-700" aria-label={language === 'ru' ? 'Следующая неделя' : 'Next week'}><ChevronRight className="h-5 w-5" /></button>
+                    </div>
+                    {!isCurrentWeek && <button type="button" onClick={goCurrentWeek} className="habit-tracker-current-week rounded-lg px-2 py-1 text-sm font-medium text-blue-600 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-blue-300 dark:hover:bg-slate-800">{language === 'ru' ? 'Эта неделя' : 'This week'}</button>}
                   </div>
+                  {dailyHabits.some((habit) => habit.frequency !== 'weekly') && <div className="habit-tracker-column-days" aria-hidden="true">
+                    {weekDays.map((day) => <span key={day.dateKey}>{day.label}</span>)}
+                  </div>}
                 </div>
-              )}
               {dailyHabits.map((habit) => {
                 const effectiveHabit = applyCompletionOverrides(habit, completionOverride[habit.id]);
                 // Only apply color if habit has a custom color

@@ -189,11 +189,22 @@
   top: calc(var(--tracker-unit) * 13.5);
   z-index: 10;
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--tracker-unit) * 2);
   padding: var(--tracker-unit) calc(var(--tracker-unit) * 4);
+}
+.habit-tracker .habit-tracker-column-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--tracker-unit) * 2);
 }
 .habit-tracker .habit-tracker-column-days {
   display: grid;
+  flex: 0 0 calc(var(--tracker-unit) * 69);
+  margin-left: auto;
   width: calc(var(--tracker-unit) * 69);
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--tracker-unit);
