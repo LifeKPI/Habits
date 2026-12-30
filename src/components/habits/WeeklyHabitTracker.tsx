@@ -574,7 +574,6 @@ function WeeklyHabitTracker({
             const hasCustomColor = habit.color && habit.color.trim() !== '';
             const habitColor = habit.color || '';
             const CategoryIcon = habitIcons[habit.category as keyof typeof habitIcons] || habitIcons.Общее;
-            const isGoodHabit = habit.type !== 'bad';
             const currentStreak = calculateCurrentConsecutiveStreak(effectiveHabit);
 
             const habitHeader = (
@@ -589,15 +588,6 @@ function WeeklyHabitTracker({
                         {maskHabitTitle ? maskHabitTitle(habit.title) : habit.title}
                       </span>
                     </h3>
-                    <span
-                      className={`inline-flex shrink-0 items-center self-start rounded-md px-1 py-0.5 text-xs font-semibold uppercase leading-none tracking-wide min-[380px]:px-1.5 ${
-                        isGoodHabit
-                          ? 'bg-blue-100/90 dark:bg-blue-900/35 text-blue-700 dark:text-blue-300'
-                          : 'bg-red-100/90 dark:bg-red-900/35 text-red-700 dark:text-red-300'
-                      }`}
-                    >
-                      {isGoodHabit ? 'Полезная' : 'Вредная'}
-                    </span>
                     {habit.frequency === 'weekly' && (
                       <span className="inline-flex shrink-0 items-center self-start rounded-md bg-violet-100/90 px-1 py-0.5 text-[9px] font-semibold uppercase leading-none tracking-wide text-violet-700 min-[380px]:px-1.5 min-[380px]:text-[10px] dark:bg-violet-900/35 dark:text-violet-300">
                         {language === 'ru' ? 'Еженедельная' : 'Weekly'}
@@ -710,7 +700,7 @@ function WeeklyHabitTracker({
         <div className="order-1">
           <div>
             {/* Main container */}
-            <div className="mx-auto max-w-[330px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:max-w-none">
+            <div className="mx-auto max-w-[330px] overflow-clip rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:max-w-none">
             {/* Header */}
             <div className="habit-tracker-header px-4 py-4 md:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
               <div className="flex min-w-0 items-center justify-between gap-2 sm:gap-3">
@@ -738,13 +728,19 @@ function WeeklyHabitTracker({
 
             {/* Habits list */}
             <div>
+              {dailyHabits.some((habit) => habit.frequency !== 'weekly') && (
+                <div className="habit-tracker-column-heading border-b border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400" aria-hidden="true">
+                  <div className="habit-tracker-column-days">
+                    {weekDays.map((day) => <span key={day.dateKey}>{day.label}</span>)}
+                  </div>
+                </div>
+              )}
               {dailyHabits.map((habit) => {
                 const effectiveHabit = applyCompletionOverrides(habit, completionOverride[habit.id]);
                 // Only apply color if habit has a custom color
                 const hasCustomColor = habit.color && habit.color.trim() !== '';
                 const habitColor = habit.color || '';
 
-                const isGoodHabit = habit.type !== 'bad';
                 const currentStreak = calculateCurrentConsecutiveStreak(effectiveHabit);
                 const streakDisplay = getCurrentStreakDisplay(effectiveHabit);
                 return (
@@ -804,20 +800,6 @@ function WeeklyHabitTracker({
                             <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white truncate">
                               {maskHabitTitle ? maskHabitTitle(habit.title) : habit.title}
                             </h3>
-                            <span
-                              className={`shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${
-                                isGoodHabit
-                                  ? 'bg-blue-100/90 dark:bg-blue-900/35 text-blue-700 dark:text-blue-300'
-                                  : 'bg-red-100/90 dark:bg-red-900/35 text-red-700 dark:text-red-300'
-                              }`}
-                            >
-                              {isGoodHabit ? 'Полезная' : 'Вредная'}
-                            </span>
-                            {habit.frequency === 'weekly' && (
-                              <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-violet-100/90 dark:bg-violet-900/35 text-violet-700 dark:text-violet-300">
-                                {language === 'ru' ? 'Еженедельная' : 'Weekly'}
-                              </span>
-                            )}
                             <button type="button" onClick={(event) => handleMenuToggle(event, habit.id)} aria-expanded={openMenuId === habit.id} aria-label={`${language === 'ru' ? 'Действия для привычки' : 'Actions for habit'} ${habit.title}`} className="habit-actions-menu inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white">
                               {language === 'ru' ? 'Действия' : 'Actions'} <ChevronDown className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -905,17 +887,21 @@ function WeeklyHabitTracker({
                               document.body
                             )
                             : null}
-                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                            <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
-                              <Clock className="w-3 h-3 mr-1 shrink-0" />
-                              {habit.timeOfDay || 'В течение дня'}
+                          {(habit.timeOfDay || currentStreak > 0) && (
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                              {habit.timeOfDay && (
+                                <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                                  <Clock className="w-3 h-3 mr-1 shrink-0" />
+                                  {habit.timeOfDay}
+                                </div>
+                              )}
+                              {currentStreak > 0 && (
+                                <span className="text-sm font-medium text-blue-500 dark:text-blue-400">
+                                  {streakDisplay}
+                                </span>
+                              )}
                             </div>
-                            {currentStreak > 0 && (
-                              <span className="text-sm font-medium text-blue-500 dark:text-blue-400">
-                                {streakDisplay}
-                              </span>
-                            )}
-                          </div>
+                          )}
                           {habit.description && (
                             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5 line-clamp-1">
                               {habit.description}
@@ -992,11 +978,10 @@ function WeeklyHabitTracker({
 
                               return (
                                 <div key={day.dateKey} className="habit-tracker-day flex flex-col items-center gap-1">
-                                  <span className="text-xs font-medium uppercase leading-none tracking-tight text-gray-500 dark:text-gray-400">
-                                    {day.label}
-                                  </span>
                                   <button
+                                    type="button"
                                     onClick={() => handleToggle(habit.id, day.dateKey)}
+                                    aria-label={`${isCompleted ? (language === 'ru' ? 'Снять отметку' : 'Unmark') : (language === 'ru' ? 'Отметить' : 'Mark')} — ${habit.title}, ${day.label} ${formatShortDate(day.date)}`}
                                     className={`habit-tracker-day-button w-12 h-12 rounded-lg border-2 flex items-center justify-center transition-all duration-200 text-xs active:scale-[0.97] ${
                                       isCompleted ? 'relative overflow-hidden' : ''
                                     } ${
