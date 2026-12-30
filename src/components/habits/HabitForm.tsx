@@ -504,7 +504,7 @@ function HabitForm({
     >
       <div 
         role="dialog"
-        className={`habit-form-dialog w-full border-[0.5px] border-gray-200 bg-white shadow-xl duration-200 animate-in fade-in zoom-in-95 dark:border-gray-700 dark:bg-gray-800 ${
+        className={`habit-form-dialog ${isMobile ? 'habit-form-dialog--mobile' : ''} w-full border-[0.5px] border-gray-200 bg-white shadow-xl duration-200 animate-in fade-in zoom-in-95 dark:border-gray-700 dark:bg-gray-800 ${
           isMobile
             ? 'flex max-h-[100dvh] min-h-0 flex-1 flex-col overflow-hidden rounded-none border-0 shadow-none'
             : 'flex max-h-[90vh] min-h-0 max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl sm:max-w-xl'
@@ -524,7 +524,7 @@ function HabitForm({
           >
             {/* Header */}
             <div
-              className={`flex items-center justify-between gap-2 ${
+              className={`habit-form-header flex items-center justify-between gap-2 ${
                 isMobile
                   ? 'relative flex-shrink-0 border-b border-gray-200 px-4 py-3 dark:border-gray-700'
                   : 'mb-3 pt-3'
@@ -539,10 +539,10 @@ function HabitForm({
 
             <div
               ref={formScrollContainerRef}
-              className={isMobile ? 'min-h-0 flex-1 overflow-y-auto p-3 min-[380px]:p-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 dark:scrollbar-thumb-gray-600 dark:scrollbar-track-gray-800' : 'min-h-0 flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 dark:scrollbar-thumb-gray-600 dark:scrollbar-track-gray-800'}
+              className={isMobile ? 'habit-form-scroll min-h-0 flex-1 overflow-y-auto p-3 min-[380px]:p-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 dark:scrollbar-thumb-gray-600 dark:scrollbar-track-gray-800' : 'habit-form-scroll min-h-0 flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 dark:scrollbar-thumb-gray-600 dark:scrollbar-track-gray-800'}
             >
               {/* Title Field */}
-              <div className={isMobile ? 'mb-3 min-[380px]:mb-4' : 'mb-4'}>
+              <div className={`habit-form-group ${isMobile ? 'mb-3 min-[380px]:mb-4' : 'mb-4'}`}>
                 <label className="mb-1.5 block text-sm font-medium text-gray-600 dark:text-gray-400">
                   {language === 'ru' ? 'Название' : 'Name'}
                 </label>
@@ -570,7 +570,7 @@ function HabitForm({
                     onFocus={() => setTitleFocused(true)}
                     placeholder={language === 'ru' ? 'Например: Утренняя зарядка' : 'For example: Morning workout'}
                     maxLength={30}
-                    className={`w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-2 pr-20 font-medium text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-gray-500 ${
+                    className={`habit-form-name-input ${formData.title.trim() ? 'habit-form-name-input--icon' : ''} w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-2 pr-20 font-medium text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-gray-500 ${
                       isMobile ? 'text-sm min-[380px]:text-base' : 'text-base'
                     } ${error ? 'border-red-500 text-red-600 dark:border-red-400 dark:text-red-300' : ''}`}
                     required
@@ -579,7 +579,7 @@ function HabitForm({
                   <button
                     type="button"
                     onClick={() => setShowTemplates(true)}
-                    className={`absolute right-1 top-1/2 -translate-y-1/2 shrink-0 rounded-md bg-blue-50 font-medium text-blue-600 transition-colors hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50 ${
+                    className={`habit-form-template-button ${formData.title.trim() ? 'habit-form-template-button--icon' : ''} absolute right-1 top-1/2 -translate-y-1/2 shrink-0 rounded-md bg-blue-50 font-medium text-blue-600 transition-colors hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50 ${
                       formData.title.trim()
                         ? 'inline-flex h-7 w-7 items-center justify-center p-0'
                         : isMobile
@@ -613,11 +613,11 @@ function HabitForm({
               </AnimatePresence>
 
               {/* Color Picker */}
-              <div className={isMobile ? 'mb-3 min-[380px]:mb-4' : 'mb-4'}>
+              <div className={`habit-form-group ${isMobile ? 'mb-3 min-[380px]:mb-4' : 'mb-4'}`}>
                 <label className="mb-1.5 block text-sm font-medium text-gray-600 dark:text-gray-400">
                   {language === 'ru' ? 'Цвет' : 'Color'}
                 </label>
-                <div className={isMobile ? 'grid grid-cols-8 gap-1 min-[380px]:gap-2' : 'grid grid-cols-8 gap-2'}>
+                <div className={`habit-form-colors ${isMobile ? 'grid grid-cols-8 gap-1 min-[380px]:gap-2' : 'grid grid-cols-8 gap-2'}`}>
                   {COLOR_OPTIONS.map((color) => {
                     const isSelected = formData.color === color.value;
                     const isNeutral = color.isNeutral || color.value === '';
@@ -647,7 +647,7 @@ function HabitForm({
               </div>
 
               {/* Form Fields in Grid Layout */}
-              <div className={`mt-1 ${isMobile ? 'min-h-0 flex-1 space-y-3 min-[380px]:space-y-3.5' : 'space-y-3'}`}>
+              <div className="habit-form-fields">
                 {/* Type — segmented */}
                 <AnimatePresence initial={false}>
                   {shouldShowTypeField && (
@@ -657,7 +657,7 @@ function HabitForm({
                       animate={{ opacity: 1, y: 0, height: 'auto' }}
                       exit={{ opacity: 0, y: -8, height: 0 }}
                       transition={{ duration: 0.2, ease: 'easeOut' }}
-                      className="overflow-hidden pt-2 min-[380px]:pt-3"
+                      className="habit-form-field habit-form-segmented overflow-hidden"
                     >
                       <label className="mb-1.5 block text-sm font-medium text-gray-600 dark:text-gray-400">
                         {language === 'ru' ? 'Тип привычки' : 'Habit Type'}
@@ -726,7 +726,7 @@ function HabitForm({
                     animate={{ opacity: 1, y: 0, height: 'auto' }}
                     exit={{ opacity: 0, y: -8, height: 0 }}
                     transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className="overflow-hidden"
+                    className="habit-form-field habit-form-segmented overflow-hidden"
                   >
                     <label className="mb-1.5 block text-sm font-medium text-gray-600 dark:text-gray-400">
                       {language === 'ru' ? 'Частота' : 'Frequency'}
@@ -758,11 +758,11 @@ function HabitForm({
               </AnimatePresence>
 
               {/* Time of Day */}
-              <div className="pt-2 min-[380px]:pt-3">
+              <div className="habit-form-field">
                 <label className="mb-1.5 block text-sm font-medium text-gray-600 dark:text-gray-400">
                   {language === 'ru' ? 'Дата начала' : 'Start date'}
                 </label>
-                <div className="flex items-center gap-1.5 min-[380px]:gap-2">
+                <div className="habit-form-inline flex items-center gap-1.5 min-[380px]:gap-2">
                   <div className="relative min-w-0 flex-1">
                     <Calendar className="pointer-events-none absolute left-2 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-gray-400 min-[380px]:left-2.5 min-[380px]:h-4 min-[380px]:w-4 dark:text-gray-500" />
                     <input
@@ -810,7 +810,7 @@ function HabitForm({
                     <button
                       type="button"
                       onClick={() => openNativePicker(nativeDatePickerRef)}
-                      className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-md p-1 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-gray-200"
+                      className="habit-form-picker absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-md p-1 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-gray-200"
                       aria-label={language === 'ru' ? 'Выбрать дату' : 'Pick date'}
                     >
                       <Calendar className="h-3.5 w-3.5 min-[380px]:h-4 min-[380px]:w-4" />
@@ -819,7 +819,7 @@ function HabitForm({
                   <button
                     type="button"
                     onClick={() => setStartDate(formatDateForDisplay(getTodayDateString()))}
-                    className={`shrink-0 rounded-md border border-gray-200 bg-gray-100 font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 ${
+                    className={`habit-form-shortcut shrink-0 rounded-md border border-gray-200 bg-gray-100 font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 ${
                       isMobile
                         ? 'px-2 py-1 text-[10px] min-[380px]:px-2.5 min-[380px]:text-xs'
                         : 'px-2.5 py-1 text-xs'
@@ -836,11 +836,11 @@ function HabitForm({
               </div>
 
               {/* Time of Day */}
-              <div>
+              <div className="habit-form-field">
                 <label className="mb-1.5 block text-sm font-medium text-gray-600 dark:text-gray-400">
                   {language === 'ru' ? 'Время' : 'Time'}
                 </label>
-                <div className="flex items-center gap-1.5 min-[380px]:gap-2">
+                <div className="habit-form-inline flex items-center gap-1.5 min-[380px]:gap-2">
                   <div className="relative min-w-0 flex-1">
                     <Clock className="pointer-events-none absolute left-2 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-gray-400 min-[380px]:left-2.5 min-[380px]:h-4 min-[380px]:w-4 dark:text-gray-500" />
                     <input
@@ -877,7 +877,7 @@ function HabitForm({
                     <button
                       type="button"
                       onClick={() => openNativePicker(nativeTimePickerRef)}
-                      className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-md p-1 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-gray-200"
+                      className="habit-form-picker absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-md p-1 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-gray-200"
                       aria-label={language === 'ru' ? 'Выбрать время' : 'Pick time'}
                     >
                       <Clock className="h-3.5 w-3.5 min-[380px]:h-4 min-[380px]:w-4" />
@@ -891,7 +891,7 @@ function HabitForm({
                       const minutes = String(now.getMinutes()).padStart(2, '0');
                       setFormData((current) => ({ ...current, timeOfDay: `${hours}:${minutes}` }));
                     }}
-                    className={`shrink-0 rounded-md border border-gray-200 bg-gray-100 font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 ${
+                    className={`habit-form-shortcut shrink-0 rounded-md border border-gray-200 bg-gray-100 font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 ${
                       isMobile
                         ? 'px-2 py-1 text-[10px] min-[380px]:px-2.5 min-[380px]:text-xs'
                         : 'px-2.5 py-1 text-xs'
@@ -903,7 +903,7 @@ function HabitForm({
               </div>
 
               {/* Target Days */}
-              <div className="pt-2 min-[380px]:pt-3">
+              <div className="habit-form-field">
                 <label className="mb-1.5 block text-sm font-medium text-gray-600 dark:text-gray-400">
                   {language === 'ru' ? 'Цель (дней)' : 'Target (days)'}
                 </label>
@@ -919,7 +919,7 @@ function HabitForm({
 
             {/* Action Buttons */}
             <div
-              className={`flex shrink-0 items-center justify-center gap-1.5 min-[380px]:gap-2 ${
+              className={`habit-form-actions flex shrink-0 items-center justify-center gap-1.5 min-[380px]:gap-2 ${
                 isMobile
                   ? 'border-t border-gray-200 bg-gray-50 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:border-gray-700 dark:bg-gray-800/50'
                   : 'border-t border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-800/50'

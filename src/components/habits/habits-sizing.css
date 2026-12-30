@@ -28,6 +28,107 @@
 
 .habit-form-dialog form button span { font-size: 18px; line-height: 1.3; }
 
+/* A unit renders as 4px at the site's 72% root zoom. */
+.habit-form-dialog { --form-unit: 5.555556px; }
+.habit-form-dialog.habit-form-dialog--mobile { max-height: none; }
+.habit-form-dialog .habit-form-header {
+  margin: 0;
+  padding: calc(var(--form-unit) * 4);
+}
+.habit-form-dialog .habit-form-header h2 {
+  font-size: calc(var(--form-unit) * 4);
+  line-height: calc(var(--form-unit) * 6);
+}
+.habit-form-dialog .habit-form-scroll { padding: calc(var(--form-unit) * 4); }
+.habit-form-dialog .habit-form-group { margin-bottom: calc(var(--form-unit) * 4); }
+.habit-form-dialog .habit-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--form-unit) * 4);
+}
+.habit-form-dialog form label {
+  margin-bottom: var(--form-unit);
+  font-size: calc(var(--form-unit) * 3.5);
+  line-height: calc(var(--form-unit) * 5);
+}
+.habit-form-dialog form input[type="text"] {
+  height: calc(var(--form-unit) * 10);
+  min-height: calc(var(--form-unit) * 10);
+  font-size: calc(var(--form-unit) * 3.5);
+  line-height: calc(var(--form-unit) * 5);
+}
+.habit-form-dialog form .habit-form-name-input { padding-right: calc(var(--form-unit) * 25); }
+.habit-form-dialog form .habit-form-name-input--icon { padding-right: calc(var(--form-unit) * 10); }
+.habit-form-dialog form .habit-form-template-button {
+  min-height: calc(var(--form-unit) * 8);
+  padding: 0 calc(var(--form-unit) * 2);
+  font-size: calc(var(--form-unit) * 3);
+}
+.habit-form-dialog form .habit-form-template-button--icon {
+  width: calc(var(--form-unit) * 8);
+  padding: 0;
+}
+.habit-form-dialog .habit-form-colors { gap: var(--form-unit); }
+.habit-form-dialog .habit-form-colors button {
+  width: min(calc(var(--form-unit) * 7), 100%);
+  height: auto;
+  aspect-ratio: 1;
+  justify-self: center;
+}
+.habit-form-dialog .habit-form-segmented [role="group"] {
+  min-height: calc(var(--form-unit) * 10);
+}
+.habit-form-dialog form .habit-form-segmented button {
+  font-size: calc(var(--form-unit) * 3.5);
+  line-height: calc(var(--form-unit) * 5);
+}
+.habit-form-dialog .habit-form-inline { gap: calc(var(--form-unit) * 2); }
+.habit-form-dialog form .habit-form-inline input[type="text"] {
+  padding-right: calc(var(--form-unit) * 10);
+}
+.habit-form-dialog form .habit-form-picker {
+  display: flex;
+  width: calc(var(--form-unit) * 8);
+  height: calc(var(--form-unit) * 8);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.habit-form-dialog form .habit-form-shortcut {
+  width: calc(var(--form-unit) * 20);
+  height: calc(var(--form-unit) * 10);
+  padding: 0;
+  font-size: calc(var(--form-unit) * 3.5);
+}
+.habit-form-dialog .target-days-selector > div { gap: calc(var(--form-unit) * 2); }
+.habit-form-dialog form .target-days-selector button {
+  min-height: calc(var(--form-unit) * 10);
+  padding: var(--form-unit);
+}
+.habit-form-dialog form .target-days-selector button span {
+  font-size: calc(var(--form-unit) * 3.5);
+  line-height: calc(var(--form-unit) * 5);
+}
+.habit-form-dialog .habit-form-actions {
+  gap: calc(var(--form-unit) * 2);
+  padding: calc(var(--form-unit) * 3) calc(var(--form-unit) * 4);
+}
+.habit-form-dialog form .habit-form-actions button {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  max-width: calc(var(--form-unit) * 28);
+  height: calc(var(--form-unit) * 10);
+  min-height: calc(var(--form-unit) * 10);
+  padding: 0 calc(var(--form-unit) * 2);
+  font-size: calc(var(--form-unit) * 3.5);
+  line-height: calc(var(--form-unit) * 5);
+}
+.habit-form-dialog form .habit-form-actions button span {
+  font-size: inherit;
+  line-height: inherit;
+}
+
 /* The populated tracker needs the same readable scale as its empty state. */
 .free-habits-page button { font-size: 19px; }
 .free-habits-page button span { font-size: 19px; line-height: 1.3; }
