@@ -8,6 +8,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The rest of the original tracker uses 72% root zoom. Keep the header at
+   the Pomodoro app's actual 28px logo and 36px menu-button sizes. */
+.habits-header {
+  zoom: 1.3888889;
+}
+
 /* Reserve space for common media to reduce layout shifts */
 img[width][height] {
   height: auto;

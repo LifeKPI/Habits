@@ -1,26 +1,41 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CalendarDays, Timer } from 'lucide-react'
+import { CalendarDays, Languages, Menu, Timer } from 'lucide-react'
 import { LanguageProvider, useLanguage } from './contexts/language-context'
 import FreeHabitsSourcePage from './components/FreeHabitsSourcePage'
 import './index.css'
 
 function App() {
-  const { language } = useLanguage()
+  const { language, setLanguage } = useLanguage()
   const ru = language === 'ru'
+  const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [])
   return (
     <div className="flex min-h-[138.889dvh] flex-col bg-white">
-      <header className="sticky top-0 z-50 bg-white">
-        <nav aria-label={ru ? 'Основная навигация' : 'Main navigation'} className="mx-auto flex min-h-16 w-full flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-8 min-[1280px]:min-h-28">
-          <a href="https://github.com/LifeKPI" className="flex items-center gap-2 rounded-lg text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" aria-label="LifeKPI">
-            <img src={`${import.meta.env.BASE_URL}lifekpi-logo.svg`} alt="" className="h-8 w-8 min-[1280px]:h-11 min-[1280px]:w-11" />
-            <span className="text-xl font-bold tracking-[-0.035em] sm:text-2xl min-[1280px]:text-3xl">LifeKPI</span>
-          </a>
-          <div className="flex flex-wrap items-center justify-center gap-1 rounded-full border border-slate-200 bg-slate-100/90 p-1 text-sm font-medium text-slate-600 min-[1280px]:text-xl">
-            <a href="https://lifekpi.github.io/LifeKPI-Calendar/" className="inline-flex items-center gap-2 rounded-full px-3 py-2 hover:bg-white hover:text-slate-950"><CalendarDays size={18}/>{ru ? 'Календарь' : 'Calendar'}</a>
-            <a href="https://lifekpi.github.io/LifeKPI-Pomodoro-Timer/" className="inline-flex items-center gap-2 rounded-full px-3 py-2 hover:bg-white hover:text-slate-950"><Timer size={18}/>{ru ? 'Помодоро' : 'Pomodoro'}</a>
+      <header className="habits-header sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white/90 px-3 py-2 backdrop-blur sm:px-4">
+        <div className="flex items-center gap-2">
+          <img src={`${import.meta.env.BASE_URL}lifekpi-logo.svg`} alt="" width="28" height="28" className="h-7 w-7" />
+          <span className="text-sm font-semibold text-slate-900">{ru ? 'LifeKPI Привычки' : 'LifeKPI Habits'}</span>
+        </div>
+        <div className="relative">
+          <button type="button" onClick={() => setMenuOpen((open) => !open)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-slate-600 shadow-sm transition-colors hover:bg-slate-200 hover:text-slate-700" aria-haspopup="menu" aria-expanded={menuOpen} aria-label={ru ? 'Ещё' : 'More options'}>
+            <Menu className="h-4 w-4" />
+          </button>
+          {menuOpen && <>
+            <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+            <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
+              <button type="button" role="menuitem" onClick={() => { setLanguage(ru ? 'en' : 'ru'); setMenuOpen(false) }} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"><Languages className="h-4 w-4 text-slate-400" />{ru ? 'Сменить язык' : 'Switch language'}</button>
+              <a role="menuitem" href="https://lifekpi.github.io/LifeKPI-Calendar/" className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"><CalendarDays className="h-4 w-4 text-slate-400" />{ru ? 'Календарь' : 'Calendar'}</a>
+              <a role="menuitem" href="https://lifekpi.github.io/LifeKPI-Pomodoro-Timer/" className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"><Timer className="h-4 w-4 text-slate-400" />{ru ? 'Помодоро' : 'Pomodoro'}</a>
+            </div>
+          </>}
           </div>
-        </nav>
       </header>
       <FreeHabitsSourcePage />
     </div>
