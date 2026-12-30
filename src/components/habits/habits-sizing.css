@@ -57,16 +57,12 @@
   font-size: calc(var(--form-unit) * 3.5);
   line-height: calc(var(--form-unit) * 5);
 }
-.habit-form-dialog form .habit-form-name-input { padding-right: calc(var(--form-unit) * 25); }
-.habit-form-dialog form .habit-form-name-input--icon { padding-right: calc(var(--form-unit) * 10); }
+.habit-form-dialog .habit-form-name-row { gap: calc(var(--form-unit) * 2); }
 .habit-form-dialog form .habit-form-template-button {
-  min-height: calc(var(--form-unit) * 8);
+  width: calc(var(--form-unit) * 24);
+  height: calc(var(--form-unit) * 10);
   padding: 0 calc(var(--form-unit) * 2);
-  font-size: calc(var(--form-unit) * 3);
-}
-.habit-form-dialog form .habit-form-template-button--icon {
-  width: calc(var(--form-unit) * 8);
-  padding: 0;
+  font-size: calc(var(--form-unit) * 3.5);
 }
 .habit-form-dialog .habit-form-colors { gap: var(--form-unit); }
 .habit-form-dialog .habit-form-colors button {

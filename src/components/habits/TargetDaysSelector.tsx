@@ -40,6 +40,11 @@ const TargetDaysSelector = ({
 
   return (
     <div className={`target-days-selector ${className}`}>
+      {!options.some((option) => option.value === value) && (
+        <p className="mb-2 text-sm text-gray-600 dark:text-gray-400">
+          {language === 'ru' ? `Текущая цель: ${value} дн.` : `Current goal: ${value} days`}
+        </p>
+      )}
       <div className="grid grid-cols-3 gap-1.5 min-[380px]:gap-2">
         {options.map((option) => (
           <button

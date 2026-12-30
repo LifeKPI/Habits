@@ -13,7 +13,6 @@ import {
   Target,
   Clock,
   CalendarCheck,
-  LayoutGrid,
 } from 'lucide-react';
 import { habitCategories, type Habit } from '../../types/habit';
 import HabitTemplates from './HabitTemplates';
@@ -197,6 +196,7 @@ function HabitForm({
     formatDateForDisplay(getDateInputValue(habit?.createdAt)),
   );
   const [startDateError, setStartDateError] = useState('');
+  const [timeError, setTimeError] = useState('');
 
   const openNativePicker = (pickerRef: React.RefObject<HTMLInputElement | null>) => {
     const input = pickerRef.current;
@@ -321,7 +321,7 @@ function HabitForm({
 
     const isDuplicate = existingHabits.some(
       (existingHabit) =>
-        existingHabit.title.toLowerCase() === formData.title.toLowerCase() &&
+        existingHabit.title.trim().toLowerCase() === formData.title.trim().toLowerCase() &&
         (!habit || existingHabit.id !== habit.id)
     );
 
@@ -338,8 +338,16 @@ function HabitForm({
           ? 'Укажите корректную дату начала в формате дд.мм.гггг'
           : 'Please enter a valid start date in dd.mm.yyyy format';
       setStartDateError(dateErrorMsg);
-      setError(dateErrorMsg);
       addToast("error", dateErrorMsg);
+      return;
+    }
+
+    if (formData.timeOfDay.trim() && !parseDisplayTimeToHHMM(formData.timeOfDay)) {
+      const timeErrorMsg = language === 'ru'
+        ? 'Укажите корректное время в формате чч:мм'
+        : 'Please enter a valid time in hh:mm format';
+      setTimeError(timeErrorMsg);
+      addToast('error', timeErrorMsg);
       return;
     }
 
@@ -394,7 +402,7 @@ function HabitForm({
   const handleTemplateSelect = (template: HabitTemplate) => {
     const isDuplicate = existingHabits.some(
       (existingHabit) =>
-        existingHabit.title.toLowerCase() === template.title.toLowerCase() &&
+        existingHabit.title.trim().toLowerCase() === template.title.trim().toLowerCase() &&
         (!habit || existingHabit.id !== habit.id),
     );
 
@@ -429,7 +437,7 @@ function HabitForm({
     
     const isDuplicate = existingHabits.some(
       (existingHabit) =>
-        existingHabit.title.toLowerCase() === habitData.title?.toLowerCase() &&
+        existingHabit.title.trim().toLowerCase() === habitData.title?.trim().toLowerCase() &&
         (!habit || existingHabit.id !== habit.id),
     );
 
@@ -546,7 +554,7 @@ function HabitForm({
                 <label className="mb-1.5 block text-sm font-medium text-gray-600 dark:text-gray-400">
                   {language === 'ru' ? 'Название' : 'Name'}
                 </label>
-                <div className="relative">
+                <div className="habit-form-name-row flex items-center">
                   <input
                     type="text"
                     value={formData.title}
@@ -570,7 +578,7 @@ function HabitForm({
                     onFocus={() => setTitleFocused(true)}
                     placeholder={language === 'ru' ? 'Например: Утренняя зарядка' : 'For example: Morning workout'}
                     maxLength={30}
-                    className={`habit-form-name-input ${formData.title.trim() ? 'habit-form-name-input--icon' : ''} w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-2 pr-20 font-medium text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-gray-500 ${
+                    className={`habit-form-name-input min-w-0 flex-1 rounded-md border border-gray-200 bg-gray-100 px-3 py-2 font-medium text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-gray-500 ${
                       isMobile ? 'text-sm min-[380px]:text-base' : 'text-base'
                     } ${error ? 'border-red-500 text-red-600 dark:border-red-400 dark:text-red-300' : ''}`}
                     required
@@ -579,17 +587,12 @@ function HabitForm({
                   <button
                     type="button"
                     onClick={() => setShowTemplates(true)}
-                    className={`habit-form-template-button ${formData.title.trim() ? 'habit-form-template-button--icon' : ''} absolute right-1 top-1/2 -translate-y-1/2 shrink-0 rounded-md bg-blue-50 font-medium text-blue-600 transition-colors hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50 ${
-                      formData.title.trim()
-                        ? 'inline-flex h-7 w-7 items-center justify-center p-0'
-                        : isMobile
-                          ? 'px-2 py-0.5 text-[11px] min-[380px]:px-3 min-[380px]:py-1 min-[380px]:text-xs'
-                          : 'px-3 py-1 text-xs'
-                    }`}
+                    onPointerDown={(e) => e.preventDefault()}
+                    className="habit-form-template-button shrink-0 rounded-md bg-blue-50 font-medium text-blue-600 transition-colors hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50"
                     aria-label={language === 'ru' ? 'Шаблоны' : 'Templates'}
                     title={language === 'ru' ? 'Шаблоны' : 'Templates'}
                   >
-                    {formData.title.trim() ? <LayoutGrid className="h-3.5 w-3.5" /> : (language === 'ru' ? 'Шаблоны' : 'Templates')}
+                    {language === 'ru' ? 'Шаблоны' : 'Templates'}
                   </button>
                 </div>
               </div>
@@ -769,7 +772,10 @@ function HabitForm({
                       ref={nativeDatePickerRef}
                       type="date"
                       value={parseDisplayDateToIso(startDate)}
-                      onChange={(e) => setStartDate(formatDateForDisplay(e.target.value))}
+                      onChange={(e) => {
+                        setStartDate(formatDateForDisplay(e.target.value));
+                        setStartDateError('');
+                      }}
                       className="pointer-events-none absolute inset-0 h-0 w-0 opacity-0"
                       tabIndex={-1}
                       aria-hidden="true"
@@ -818,7 +824,10 @@ function HabitForm({
                   </div>
                   <button
                     type="button"
-                    onClick={() => setStartDate(formatDateForDisplay(getTodayDateString()))}
+                    onClick={() => {
+                      setStartDate(formatDateForDisplay(getTodayDateString()));
+                      setStartDateError('');
+                    }}
                     className={`habit-form-shortcut shrink-0 rounded-md border border-gray-200 bg-gray-100 font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 ${
                       isMobile
                         ? 'px-2 py-1 text-[10px] min-[380px]:px-2.5 min-[380px]:text-xs'
@@ -847,12 +856,13 @@ function HabitForm({
                       ref={nativeTimePickerRef}
                       type="time"
                       value={parseDisplayTimeToHHMM(formData.timeOfDay)}
-                      onChange={(e) =>
+                      onChange={(e) => {
                         setFormData({
                           ...formData,
                           timeOfDay: e.target.value,
-                        })
-                      }
+                        });
+                        setTimeError('');
+                      }}
                       className="pointer-events-none absolute inset-0 h-0 w-0 opacity-0"
                       tabIndex={-1}
                       aria-hidden="true"
@@ -862,17 +872,24 @@ function HabitForm({
                       inputMode="numeric"
                       placeholder={language === 'ru' ? 'чч:мм' : 'hh:mm'}
                       value={formData.timeOfDay}
-                      onChange={(e) =>
+                      onChange={(e) => {
                         setFormData({
                           ...formData,
                           timeOfDay: formatTimeInputWithColon(e.target.value),
-                        })
-                      }
-                      className={`w-full rounded-md border border-gray-200 bg-gray-100 pr-9 text-gray-900 focus:border-gray-300 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-gray-500 ${
+                        });
+                        setTimeError('');
+                      }}
+                      onBlur={() => {
+                        setTimeError(formData.timeOfDay.trim() && !parseDisplayTimeToHHMM(formData.timeOfDay)
+                          ? (language === 'ru' ? 'Некорректное время' : 'Invalid time')
+                          : '');
+                      }}
+                      aria-invalid={Boolean(timeError)}
+                      className={`w-full rounded-md border bg-gray-100 pr-9 text-gray-900 focus:border-gray-300 focus:outline-none dark:bg-gray-700 dark:text-white dark:focus:border-gray-500 ${
                         isMobile
                           ? 'py-1.5 pl-8 text-sm min-[380px]:py-2 min-[380px]:pl-9 min-[380px]:text-base'
                           : 'py-2 pl-9 text-sm'
-                      }`}
+                      } ${timeError ? 'border-red-500 dark:border-red-400' : 'border-gray-200 dark:border-gray-600'}`}
                     />
                     <button
                       type="button"
@@ -890,6 +907,7 @@ function HabitForm({
                       const hours = String(now.getHours()).padStart(2, '0');
                       const minutes = String(now.getMinutes()).padStart(2, '0');
                       setFormData((current) => ({ ...current, timeOfDay: `${hours}:${minutes}` }));
+                      setTimeError('');
                     }}
                     className={`habit-form-shortcut shrink-0 rounded-md border border-gray-200 bg-gray-100 font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 ${
                       isMobile
@@ -900,6 +918,9 @@ function HabitForm({
                     {language === 'ru' ? 'Сейчас' : 'Now'}
                   </button>
                 </div>
+                {timeError && (
+                  <p className="mt-1 text-[11px] text-red-600 dark:text-red-400">{timeError}</p>
+                )}
               </div>
 
               {/* Target Days */}
@@ -928,13 +949,14 @@ function HabitForm({
               <button
                 type="button"
                 onClick={onClose}
-                className={`relative inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-lg font-semibold transition-colors disabled:pointer-events-none bg-gray-100 text-gray-700 shadow-sm outline-[0.5px] -outline-offset-1 outline-gray-300 hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:bg-gray-700 dark:text-gray-300 dark:outline-gray-600 dark:hover:bg-gray-600 ${
+                className={`group relative inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-lg font-semibold transition-colors disabled:pointer-events-none bg-gray-100 text-gray-700 shadow-sm outline-[0.5px] -outline-offset-1 outline-gray-300 hover:bg-red-600 hover:text-white hover:shadow-md hover:outline-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:bg-gray-700 dark:text-gray-300 dark:outline-gray-600 dark:hover:bg-red-600 dark:hover:text-white dark:hover:outline-red-600 ${
                   isMobile
                     ? 'h-10 min-h-10 min-w-[8rem] px-3 py-2 text-sm leading-4 min-[380px]:min-w-[8.75rem] min-[380px]:px-4'
                     : 'h-8 min-h-8 p-2 px-[0.625rem] text-sm leading-4 tracking-[0.00813rem]'
                 }`}
               >
-                {language === 'ru' ? 'Отменить' : 'Cancel'}
+                <div className="pointer-events-none absolute inset-0 z-0 rounded-lg bg-gradient-to-tr from-white/0 to-white opacity-0 mix-blend-hard-light transition-opacity group-hover:opacity-30"></div>
+                <span className="relative z-10">{language === 'ru' ? 'Отменить' : 'Cancel'}</span>
               </button>
               <button
                 type="submit"

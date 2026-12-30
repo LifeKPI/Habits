@@ -150,16 +150,19 @@ function HabitPageContent() {
     setFormOpen(true)
   }
 
-  const saveHabit = async (draft: HabitDraft) => {
+  const saveHabit = async (draft: HabitDraft, extras?: { startDate?: string }) => {
     const now = new Date().toISOString()
     setHabits((current) => {
       const existing = formHabitId ? current.find((habit) => habit.id === formHabitId) : undefined
       const next: Habit = {
+        ...existing,
         ...draft,
         id: existing?.id ?? (crypto.randomUUID?.() || ("habit-" + Date.now())),
         userId: "local-only",
         completed: existing?.completed ?? false,
-        createdAt: existing?.createdAt ?? now,
+        createdAt: extras?.startDate && (!existing || normalizeToLocalDateKey(existing.createdAt) !== extras.startDate)
+          ? new Date(`${extras.startDate}T00:00:00`).toISOString()
+          : existing?.createdAt ?? now,
         updatedAt: now,
         streak: existing?.streak ?? 0,
         completionDates: existing?.completionDates ?? [],
