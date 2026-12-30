@@ -1078,7 +1078,7 @@ function HabitTemplates({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ type: 'spring', duration: 0.5 }}
-          className={`habit-template-dialog relative isolate flex min-h-0 w-full flex-col overflow-hidden ${
+          className={`habit-template-dialog ${isMobile ? 'habit-template-dialog--mobile' : ''} relative isolate flex min-h-0 w-full flex-col overflow-hidden ${
             isMobile
               ? 'max-h-[100dvh] max-w-full flex-1 rounded-none border-0 bg-white shadow-none dark:bg-gray-900'
               : 'h-[calc(100dvh-5rem)] max-h-[680px] w-full max-w-[920px] rounded-2xl border-[0.5px] border-gray-200 bg-gray-50 shadow-2xl dark:border-gray-700 dark:bg-gray-900'
@@ -1086,7 +1086,7 @@ function HabitTemplates({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className={`shrink-0 bg-white dark:bg-gray-900/40 border-b border-gray-200 dark:border-gray-700 ${
+          <div className={`template-dialog-header shrink-0 bg-white dark:bg-gray-900/40 border-b border-gray-200 dark:border-gray-700 ${
             isMobile ? 'p-3' : 'p-3 sm:p-4 md:p-5'
           }`}>
             {isMobile ? (
@@ -1117,9 +1117,9 @@ function HabitTemplates({
           <div
             className={`scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 dark:scrollbar-thumb-gray-600 dark:scrollbar-track-gray-800 min-h-0 flex-1 overflow-y-auto`}
           >
-            <div className={isMobile ? 'p-2 min-[400px]:p-2.5' : 'p-5'}>
+            <div className={`template-dialog-body ${isMobile ? 'p-2 min-[400px]:p-2.5' : 'p-5'}`}>
               {/* Search */}
-              <div className="mb-2 sm:mb-3 md:mb-4">
+              <div className="template-search mb-2 sm:mb-3 md:mb-4">
                 <div className="relative">
                   <Search className={`absolute text-gray-400 dark:text-gray-500 ${
                     isMobile
@@ -1151,7 +1151,7 @@ function HabitTemplates({
               </div>
 
               {/* Tabs */}
-              <div className="mb-3 flex gap-1.5 min-[400px]:gap-2 sm:mb-4 md:mb-5">
+              <div className="template-tabs mb-3 flex gap-1.5 min-[400px]:gap-2 sm:mb-4 md:mb-5">
                 <button
                   onClick={() => setActiveTab('good')}
                   className={`relative flex-1 overflow-hidden rounded-lg min-h-11 px-3 py-2 text-sm font-medium transition-colors sm:text-base md:px-4 ${
@@ -1190,14 +1190,14 @@ function HabitTemplates({
                     : `Found ${filteredGoodTemplates.length} of ${sortedGoodTemplates.length} good habits`}
                 </div>
               )}
-              <div className="grid grid-cols-1 gap-1.5 min-[400px]:gap-2 sm:gap-2.5 md:grid-cols-2 md:gap-3 lg:grid-cols-3 lg:gap-3.5">
+              <div className="template-grid grid grid-cols-1 gap-1.5 min-[400px]:gap-2 sm:gap-2.5 md:grid-cols-2 md:gap-3 lg:grid-cols-3 lg:gap-3.5">
                 {filteredGoodTemplates.map((template, index) => {
                   const isCreated = isTemplateCreated(template);
                   return (
                     <div
                       key={`good-${index}`}
                       onClick={() => !isCreated && onSelect(template)}
-                      className={`relative rounded-lg border transition-colors sm:rounded-xl ${
+                      className={`template-card relative rounded-lg border transition-colors sm:rounded-xl ${
                         isMobile
                           ? 'p-2 min-[400px]:p-2.5'
                           : 'p-2.5 sm:p-3 md:p-3.5 lg:p-4'
@@ -1213,11 +1213,11 @@ function HabitTemplates({
                         </div>
                       )}
                       <div
-                        className={`flex items-center gap-1 sm:gap-1.5 md:gap-2 ${
+                        className={`template-card-title flex items-center gap-1 sm:gap-1.5 md:gap-2 ${
                           isMobile ? 'mb-0' : 'mb-1 sm:mb-1.5 md:mb-2'
                         }`}
                       >
-                        <div aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/30 sm:h-6 sm:w-6 md:h-7 md:w-7" />
+                        <div aria-hidden="true" className="template-card-marker shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/30" />
                         <h4
                             className={`min-w-0 flex-1 font-medium leading-snug ${
                             isMobile
@@ -1229,12 +1229,12 @@ function HabitTemplates({
                         </h4>
                       </div>
                       {!isMobile && template.description && (
-                        <p className="mb-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:mb-1.5">
+                        <p className="template-card-description mb-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:mb-1.5">
                           {template.description}
                         </p>
                       )}
                       {!isMobile && (
-                        <div className="flex flex-wrap items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400 sm:gap-1.5 sm:text-xs md:gap-2 md:text-sm">
+                        <div className="template-card-meta flex flex-wrap items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400 sm:gap-1.5 sm:text-xs md:gap-2 md:text-sm">
                           <span className="rounded-md bg-gray-100 px-1 py-0.5 dark:bg-gray-700 sm:px-1.5 md:px-2">
                             {template.frequency === 'daily' 
                               ? (language === 'ru' ? 'Ежедневно' : 'Daily')
@@ -1272,14 +1272,14 @@ function HabitTemplates({
                     : `Found ${filteredBadTemplates.length} of ${sortedBadTemplates.length} bad habits`}
                 </div>
               )}
-              <div className="grid grid-cols-1 gap-1.5 min-[400px]:gap-2 sm:gap-2.5 md:grid-cols-2 md:gap-3 lg:grid-cols-3 lg:gap-3.5">
+              <div className="template-grid grid grid-cols-1 gap-1.5 min-[400px]:gap-2 sm:gap-2.5 md:grid-cols-2 md:gap-3 lg:grid-cols-3 lg:gap-3.5">
                 {filteredBadTemplates.map((template, index) => {
                   const isCreated = isTemplateCreated(template);
                   return (
                     <div
                       key={`bad-${index}`}
                       onClick={() => !isCreated && onSelect(template)}
-                      className={`relative rounded-lg border transition-colors sm:rounded-xl ${
+                      className={`template-card relative rounded-lg border transition-colors sm:rounded-xl ${
                         isMobile
                           ? 'p-2 min-[400px]:p-2.5'
                           : 'p-2.5 sm:p-3 md:p-3.5 lg:p-4'
@@ -1295,11 +1295,11 @@ function HabitTemplates({
                         </div>
                       )}
                       <div
-                        className={`flex items-center gap-1 sm:gap-1.5 md:gap-2 ${
+                        className={`template-card-title flex items-center gap-1 sm:gap-1.5 md:gap-2 ${
                           isMobile ? 'mb-0' : 'mb-1 sm:mb-1.5 md:mb-2'
                         }`}
                       >
-                        <div aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full bg-red-100 dark:bg-red-900/30 sm:h-6 sm:w-6 md:h-7 md:w-7" />
+                        <div aria-hidden="true" className="template-card-marker shrink-0 rounded-full bg-red-100 dark:bg-red-900/30" />
                         <h4
                           className={`min-w-0 flex-1 font-medium leading-snug ${
                             isMobile
@@ -1311,12 +1311,12 @@ function HabitTemplates({
                         </h4>
                       </div>
                       {!isMobile && template.description && (
-                        <p className="mb-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:mb-1.5">
+                        <p className="template-card-description mb-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:mb-1.5">
                           {template.description}
                         </p>
                       )}
                       {!isMobile && (
-                        <div className="flex flex-wrap items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400 sm:gap-1.5 sm:text-xs md:gap-2 md:text-sm">
+                        <div className="template-card-meta flex flex-wrap items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400 sm:gap-1.5 sm:text-xs md:gap-2 md:text-sm">
                           <span className="rounded-md bg-gray-100 px-1 py-0.5 dark:bg-gray-700 sm:px-1.5 md:px-2">
                             {template.frequency === 'daily' 
                               ? (language === 'ru' ? 'Ежедневно' : 'Daily')
@@ -1349,7 +1349,7 @@ function HabitTemplates({
 
           {onCreateCustom && (
             <div
-              className={`shrink-0 border-t border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900/40 ${
+              className={`template-dialog-footer shrink-0 border-t border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900/40 ${
                 isMobile
                   ? 'p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
                   : 'p-3 sm:p-4 md:p-5'
