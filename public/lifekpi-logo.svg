@@ -14,9 +14,9 @@
   <path
     d="M42.2501 28.4669L31.0633 39.4669L27.2501 35.7173"
     stroke="black"
-    strokeWidth="5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   />
 </svg>
 
