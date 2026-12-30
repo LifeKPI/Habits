@@ -470,7 +470,7 @@ function HabitForm({
 
   return (
     <div 
-      className={`fixed inset-0 z-[10000] flex bg-black/50 ${
+      className={`fixed inset-0 z-[10000] flex ${showTemplates ? 'bg-transparent' : 'bg-black/50'} ${
         isMobile ? 'items-stretch justify-stretch p-0' : 'items-center justify-center p-4'
       }`}
       style={
@@ -505,7 +505,7 @@ function HabitForm({
         }
       }}
     >
-      <div 
+      {!showTemplates && <div
         role="dialog"
         className={`habit-form-dialog ${isMobile ? 'habit-form-dialog--mobile' : ''} w-full border-[0.5px] border-gray-200 bg-white shadow-xl duration-200 animate-in fade-in zoom-in-95 dark:border-gray-700 dark:bg-gray-800 ${
           isMobile
@@ -903,7 +903,7 @@ function HabitForm({
             </div>
           </form>
         </div>
-      </div>
+      </div>}
 
       {/* Templates Modals */}
       {showTemplates && (
