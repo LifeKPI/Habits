@@ -398,7 +398,7 @@ function WeeklyHabitTracker({
           const today = getLocalDateString(new Date());
           const targetDate = weekKeys.includes(today) ? today : weekKeys[0];
           await onToggle(habitId, targetDate, true);
-          createConfettiEffect();
+          createConfettiEffect(habit.color?.trim() || undefined);
         }
       } catch {
         setCompletionOverride((prev) => {
@@ -431,7 +431,7 @@ function WeeklyHabitTracker({
     try {
       await onToggle(habitId, dateKey, shouldComplete);
       if (shouldComplete) {
-        createConfettiEffect();
+        createConfettiEffect(habit.color?.trim() || undefined);
       }
     } catch {
       setCompletionOverride((prev) => {
@@ -460,7 +460,8 @@ function WeeklyHabitTracker({
     try {
       await onToggle(habitId, dateKey, shouldComplete, value);
       if (shouldComplete) {
-        createConfettiEffect();
+        const habit = habits.find((item) => item.id === habitId);
+        createConfettiEffect(habit?.color?.trim() || undefined);
       }
     } catch {
       setCompletionOverride((prev) => {

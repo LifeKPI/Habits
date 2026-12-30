@@ -10,17 +10,8 @@ interface ConfettiParticle {
   waveAngle: number;
 }
 
-// Оптимизированные цвета конфетти
-const colors = [
-  '#1677FF', // основной синий
-  '#4096FF', // светло-синий
-  '#BAE0FF', // очень светлый синий
-  '#E6F4FF', // нежно-голубой
-  '#91CAFF', // средний синий
-  '#F5F5F5', // белый
-];
-
-export function createConfettiEffect() {
+// Matches the tracker's blue-500 fallback when no habit color is set.
+export function createConfettiEffect(color = '#3B82F6') {
   const canvas = document.createElement('canvas');
   canvas.style.position = 'fixed';
   canvas.style.top = '0';
@@ -47,7 +38,7 @@ export function createConfettiEffect() {
   // Создание частицы конфетти
   function createParticle(): ConfettiParticle {
     return {
-      color: colors[Math.floor(Math.random() * colors.length)],
+      color,
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height - canvas.height,
       diameter: Math.random() * 6 + 4, // Оптимизированный размер
@@ -123,4 +114,4 @@ export function createConfettiEffect() {
   }
 
   startConfetti();
-} 
+}
