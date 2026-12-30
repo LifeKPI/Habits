@@ -254,8 +254,8 @@ function HabitPageContent() {
 
   return (
     <>
-      <main className="free-habits-page flex min-h-[70vh] flex-1 bg-white px-3 pb-12 pt-8 dark:bg-slate-950 sm:px-4 sm:pt-10">
-        <section className="mx-auto w-full max-w-[1440px]">
+      <main className="free-habits-page flex min-h-[70vh] flex-1 items-start bg-white px-[11.111px] py-[33.333px] dark:bg-slate-950 sm:px-[22.222px] sm:py-[44.444px] lg:items-center lg:px-[33.333px]">
+        <section className="mx-auto w-full max-w-[1355.556px] lg:min-h-[675px]">
           <WeeklyHabitTracker
             habits={habits}
             filterType="all"
