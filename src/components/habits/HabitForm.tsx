@@ -883,6 +883,22 @@ function HabitForm({
                       <Clock className="h-3.5 w-3.5 min-[380px]:h-4 min-[380px]:w-4" />
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const now = new Date();
+                      const hours = String(now.getHours()).padStart(2, '0');
+                      const minutes = String(now.getMinutes()).padStart(2, '0');
+                      setFormData((current) => ({ ...current, timeOfDay: `${hours}:${minutes}` }));
+                    }}
+                    className={`shrink-0 rounded-md border border-gray-200 bg-gray-100 font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 ${
+                      isMobile
+                        ? 'px-2 py-1 text-[10px] min-[380px]:px-2.5 min-[380px]:text-xs'
+                        : 'px-2.5 py-1 text-xs'
+                    }`}
+                  >
+                    {language === 'ru' ? 'Сейчас' : 'Now'}
+                  </button>
                   {formData.timeOfDay && (
                     <button
                       type="button"
