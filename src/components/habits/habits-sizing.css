@@ -1,0 +1,38 @@
+/* Match the timer's physical text sizes despite the landing page's root zoom. */
+.free-habits-page .habit-actions-menu,
+.free-habits-page h3,
+.free-habits-page h2 + div > span {
+  font-size: 19px;
+}
+.free-habits-page h3 { line-height: 1.35; }
+.free-habits-page .habit-actions-menu { line-height: 1.25; }
+.free-habits-page h2 + div > span { line-height: 1.3; }
+.free-habits-page .habit-actions-menu { min-height: 42px; }
+.habit-form-dialog form label,
+.habit-form-dialog form input:not([type="checkbox"]):not([type="radio"]),
+.habit-form-dialog form textarea,
+.habit-form-dialog form select,
+.habit-form-dialog form button {
+  font-size: 19px;
+  line-height: 1.35;
+}
+.habit-form-dialog form input:not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="time"]) {
+  min-height: 52px;
+}
+.habit-template-dialog input,
+.habit-template-dialog button { font-size: 19px; line-height: 1.3; }
+.habit-template-dialog h4 { font-size: 18px; line-height: 1.3; }
+.habit-template-dialog h4 + p,
+.habit-template-dialog h4 ~ p { font-size: 16px; line-height: 1.35; }
+.actions-menu-portal button { font-size: 19px; line-height: 1.35; }
+
+.habit-form-dialog form button span { font-size: 18px; line-height: 1.3; }
+
+/* The populated tracker needs the same readable scale as its empty state. */
+.free-habits-page button { font-size: 19px; }
+.free-habits-page button span { font-size: 19px; line-height: 1.3; }
+.free-habits-page .text-sm { font-size: 18px; line-height: 1.4; }
+.free-habits-page .text-xs,
+.free-habits-page [class~="text-[10px]"],
+.free-habits-page [class~="text-[9px]"] { font-size: 16px; line-height: 1.3; }
+.free-habits-page button[title*="Ctrl"] { min-height: 56px; }
