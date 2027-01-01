@@ -10,6 +10,10 @@ function App() {
   const ru = language === 'ru'
   const [menuOpen, setMenuOpen] = useState(false)
   useEffect(() => {
+    document.documentElement.lang = language
+    document.title = ru ? 'Трекер привычек - LifeKPI' : 'Habit Tracker - LifeKPI'
+  }, [language, ru])
+  useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false)
     }
