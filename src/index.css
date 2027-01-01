@@ -614,3 +614,6 @@ body:has(.article-rating-active) .support-button,
 }
 .lifekpi-create-action:hover:not(:disabled) { background-color: #1d4ed8 !important; }
 .lifekpi-create-action:disabled { opacity: .5; cursor: not-allowed; }
+
+:root { --theme-bg: #ffffff; --theme-text: #0f172a; --theme-border: #e2e8f0; }
+:root.dark { --theme-bg: #020617; --theme-text: #e2e8f0; --theme-border: #334155; }

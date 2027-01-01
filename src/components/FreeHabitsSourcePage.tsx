@@ -280,7 +280,7 @@ function HabitPageContent() {
                 : "Could not save data in this browser. Check your privacy settings or available storage."}
             </p>
           )}
-          <p className="mt-4 text-center text-sm text-slate-600">
+          <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
             {language === "ru" ? "Данные хранятся только в этом браузере" : "Data stays in this browser only"}
           </p>
         </section>
