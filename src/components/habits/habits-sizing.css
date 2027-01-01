@@ -46,6 +46,11 @@
   flex-direction: column;
   gap: calc(var(--form-unit) * 4);
 }
+/* Preserve readable controls while leaving more room for the form on phones. */
+.habit-form-dialog--mobile .habit-form-header,
+.habit-form-dialog--mobile .habit-form-scroll { padding: calc(var(--form-unit) * 3); }
+.habit-form-dialog--mobile .habit-form-group { margin-bottom: calc(var(--form-unit) * 3); }
+.habit-form-dialog--mobile .habit-form-fields { gap: calc(var(--form-unit) * 3); }
 .habit-form-dialog form label {
   margin-bottom: var(--form-unit);
   font-size: calc(var(--form-unit) * 3.5);

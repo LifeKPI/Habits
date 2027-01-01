@@ -43,10 +43,10 @@ function HabitDetails({
     return (
       <div
         className={cn(
-          'fixed inset-0 z-[10050] m-0 flex w-full min-w-0 max-w-[100vw] flex-col overflow-hidden p-0',
-          'h-[100dvh] max-h-[100dvh] min-h-[100dvh]',
+          'fixed left-0 top-0 z-[10050] m-0 flex min-w-0 flex-col overflow-hidden p-0',
           'bg-[var(--theme-bg)] text-[var(--theme-text)]'
         )}
+        style={{ width: 'calc(100vw / 0.72)', height: 'calc(100dvh / 0.72)' }}
         role="dialog"
         aria-modal="true"
       >
