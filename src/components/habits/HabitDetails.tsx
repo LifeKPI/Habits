@@ -46,7 +46,7 @@ function HabitDetails({
           'fixed left-0 top-0 z-[10050] m-0 flex min-w-0 flex-col overflow-hidden p-0',
           'bg-[var(--theme-bg)] text-[var(--theme-text)]'
         )}
-        style={{ width: 'calc(100vw / 0.72)', height: 'calc(100dvh / 0.72)' }}
+        style={{ width: '138.888889vw', height: '138.888889dvh' }}
         role="dialog"
         aria-modal="true"
       >
